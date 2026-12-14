@@ -1,0 +1,4 @@
+Screenshots for 2531-ui at 8dcfe733742ff578709e5d37a46a7fafbe02e546, captured on a GitHub-hosted windows-latest runner.
+Run: https://github.com/turutupa/openclaw-windows-node/actions/runs/49227713662
+Project: tests/OpenClaw.Tray.UITests
+Filter: FullyQualifiedName~LocalAiHardwareProfileTests.Onboarding_ListsOnlyTheInklingTierModel|FullyQualifiedName~LocalAiHardwareProfileTests.LocalAiPage_ListsOnlyTheInklingTierModel|FullyQualifiedName~LocalAiHardwareProfileTests.LocalAiPage_KeepsAnInstalledBonsaiOnThe16GiBTier
