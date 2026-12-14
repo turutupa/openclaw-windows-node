@@ -1,0 +1,482 @@
+﻿OpenClaw Setup: running SetupEngine (headless)
+  Arguments:  --headless --rollback-on-failure --data-dir C:\src\owl-2531-proof\C\roaming --local-data-dir C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev --distro-name OpenClawGateway-Dev --gateway-port 18790 --preserve-existing --config C:\src\owl-2531-proof\out\rtx-5-named-inkling-fresh\setup-config.json
+
+OpenClaw Setup Engine v2026.12.10-proof-2531-head.1
+ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
+Loading config from: C:\src\owl-2531-proof\out\rtx-5-named-inkling-fresh\setup-config.json
+Log file: C:\src\owl-2531-proof\C\roaming\Logs\Setup\setup-engine-20261214-072243.jsonl
+Distro: OpenClawGateway-Dev
+Gateway: ws://127.0.0.1:18790
+Gateway release: npm latest (protocol v4)
+Mode: SETUP
+
+[07:22:43.988] [Info] Setup engine starting
+[07:22:44.007] [Info] Pipeline starting with 34 steps
+[07:22:44.010] [Info] step.started: Validate WSL distro install path
+   Validate WSL distro install path
+[07:22:44.013] [Info] step.completed: validate-distro-path  Success
+  û Validate WSL distro install path (0.0s)
+[07:22:44.016] [Info] step.started: Verify Windows OS
+   Verify Windows OS
+[07:22:44.016] [Info] OS: Windows 10.0.28000.0 (64-bit)
+[07:22:44.017] [Info] step.completed: preflight-os  Success
+  û Verify Windows OS (0.0s)
+[07:22:44.018] [Info] step.started: Checking Local AI compatibility
+   Checking Local AI compatibility
+[07:22:44.379] [Info] Selected qualified Local AI plan
+[07:22:44.384] [Info] step.completed: preflight-local-ai-hardware  Success
+  û Checking Local AI compatibility (0.4s)
+[07:22:44.385] [Info] step.started: Inspect WSL compatibility
+   Inspect WSL compatibility
+[07:22:44.386] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --version
+[07:22:44.484] [Debug] cmd.exit: direct child exit observed
+[07:22:44.489] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (100ms)
+[07:22:44.492] [Info] WSL version output: WSL version: <ip> Kernel version: <ip>-1 WSLg version: 1.0.79 MSRDC version: 1.2.7391 Direct3D version: 1.611.1-81528511 DXCore version: 10.0.26100.1-240331-1435.ge-release Windows version: 10.0.28000.3501
+[07:22:44.493] [Info] WSL direct named install is supported (version <ip>)
+[07:22:44.493] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --status
+[07:22:44.588] [Debug] cmd.exit: direct child exit observed
+[07:22:44.590] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (95ms)
+[07:22:44.591] [Info] step.completed: preflight-wsl  Success
+  û Inspect WSL compatibility (0.2s)
+[07:22:44.593] [Info] Skipping step: Check Windows Tailscale
+  ? Check Windows Tailscale
+[07:22:44.594] [Info] step.started: Prepare WSL platform
+   Prepare WSL platform
+[07:22:44.595] [Info] step.completed: ensure-wsl-platform  Success
+  û Prepare WSL platform (0.0s)
+[07:22:44.596] [Info] step.started: Checking for an existing Local AI installation
+   Checking for an existing Local AI installation
+[07:22:44.601] [Info] step.completed: reconcile-local-ai-installation  Skipped
+  ? Checking for an existing Local AI installation (0.0s)
+[07:22:44.603] [Info] step.started: Installing llama-server
+   Installing llama-server
+[07:23:01.711] [Info] step.completed: acquire-local-ai-runtime  Success
+  û Installing llama-server (17.1s)
+[07:23:01.714] [Info] step.started: Downloading Local AI model from Hugging Face
+   Downloading Local AI model from Hugging Face
+[07:26:13.836] [Info] step.completed: acquire-local-ai-model  Success
+  û Downloading Local AI model from Hugging Face (192.1s)
+[07:26:13.840] [Info] step.started: Recording Local AI installation
+   Recording Local AI installation
+[07:26:13.881] [Info] step.completed: persist-local-ai-manifest  Success
+  û Recording Local AI installation (0.0s)
+[07:26:13.884] [Info] step.started: Starting llama-server router
+   Starting llama-server router
+[07:26:23.245] [Info] step.completed: start-local-ai-runtime  Success
+  û Starting llama-server router (9.4s)
+[07:26:23.249] [Info] step.started: Configuring Local AI access from WSL
+   Configuring Local AI access from WSL
+[07:26:23.255] [Info] step.completed: configure-local-ai-wsl-networking  Skipped
+  ? Configuring Local AI access from WSL (0.0s)
+[07:26:23.258] [Info] step.started: Clean up stale WSL distro
+   Clean up stale WSL distro
+[07:26:23.263] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --list --quiet
+[07:26:23.357] [Debug] cmd.exit: direct child exit observed
+[07:26:23.359] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (95ms)
+[07:26:23.362] [Debug] Found WSL distros: [Ubuntu, OpenClawPr2012]
+[07:26:23.363] [Info] decision: No stale distro found  skip cleanup
+[07:26:23.365] [Info] step.completed: cleanup-distro  Success
+  û Clean up stale WSL distro (0.1s)
+[07:26:23.367] [Info] step.started: Clean up stale gateway state
+   Clean up stale gateway state
+[07:26:23.371] [Info] step.completed: cleanup-gateway  Success
+  û Clean up stale gateway state (0.0s)
+[07:26:23.373] [Info] step.started: Check gateway port available
+   Check gateway port available
+[07:26:23.377] [Info] step.completed: preflight-port  Success
+  û Check gateway port available (0.0s)
+[07:26:23.378] [Info] step.started: Create WSL instance
+   Create WSL instance
+[07:26:23.380] [Info] Creating clean app-owned WSL distro 'OpenClawGateway-Dev' from 'Ubuntu-24.04' at 'C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev\wsl\OpenClawGateway-Dev'
+[07:26:23.381] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --list --quiet
+[07:26:23.469] [Debug] cmd.exit: direct child exit observed
+[07:26:23.471] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (90ms)
+[07:26:23.479] [Info] Installing fresh WSL distro with arguments: --install --distribution Ubuntu-24.04 --name OpenClawGateway-Dev --location C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev\wsl\OpenClawGateway-Dev --no-launch --web-download
+[07:26:23.481] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --install --distribution Ubuntu-24.04 --name OpenClawGateway-Dev --location C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev\wsl\OpenClawGateway-Dev --no-launch --web-download
+[07:26:49.032] [Debug] cmd.exit: direct child exit observed
+[07:26:49.034] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (25551ms)
+[07:26:49.037] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --list --quiet
+[07:26:49.148] [Debug] cmd.exit: direct child exit observed
+[07:26:49.149] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (111ms)
+[07:26:49.152] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --list --verbose
+[07:26:49.248] [Debug] cmd.exit: direct child exit observed
+[07:26:49.251] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (97ms)
+[07:26:49.254] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe -d OpenClawGateway-Dev -u root -- sh -lc id -u && test -d / && echo OPENCLAW_FRESH_WSL_READY
+[07:26:54.733] [Debug] cmd.exit: direct child exit observed
+[07:26:54.735] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (5480ms)
+[07:26:54.735] [Info] step.completed: wsl-create  Success
+  û Create WSL instance (31.4s)
+[07:26:54.737] [Info] step.started: Configure WSL instance
+   Configure WSL instance
+[07:26:54.747] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u root -- bash -c set -e  # Create user if not exists if ! id -u openclaw &>/dev/null; then     useradd -m -s /bin/bash openclaw fi  # Create required directories mkdir -p $HOME/.openclaw mkdir -p /var/lib/openclaw mkdir -p /var/log/openclaw mkdir -p /opt/openclaw  chown -R openclaw:openclaw $HOME/.openclaw chown -R openclaw:openclaw /var/lib/openclaw chown -R openclaw:openclaw /var/log/openclaw chown -R openclaw:openclaw /opt/openclaw  # Write wsl.conf cat > /etc/wsl.conf << 'WSLCONF' [boot] systemd=true  [automount] enabled=false mountFsTab=false  [interop] enabled=false appendWindowsPath=false  [user] default=openclaw  [time] useWindowsTimezone=true WSLCONF  echo "CONFIGURED_OK"
+[07:26:55.007] [Debug] cmd.exit: direct child exit observed
+[07:26:55.008] [Debug] cmd.done: wsl.exe exit=0 (260ms)
+[07:26:55.009] [Info] Restarting WSL to apply configuration (systemd)
+[07:26:55.011] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --terminate OpenClawGateway-Dev
+[07:26:58.386] [Debug] cmd.exit: direct child exit observed
+[07:26:58.387] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (3374ms)
+[07:27:00.387] [Info] step.completed: wsl-configure  Success
+  û Configure WSL instance (5.6s)
+[07:27:00.392] [Info] step.started: Validate WSL lockdown
+   Validate WSL lockdown
+[07:27:00.395] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -c cat /etc/wsl.conf
+[07:27:02.954] [Debug] cmd.exit: direct child exit observed
+[07:27:02.956] [Debug] cmd.done: wsl.exe exit=0 (2560ms)
+[07:27:02.958] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -c set -e id -u openclaw &>/dev/null || { echo USER_MISSING; exit 1; } test -d $HOME/.openclaw || { echo DIR_MISSING:$HOME/.openclaw; exit 1; } test $(stat -c %U $HOME/.openclaw 2>/dev/null) = openclaw || { echo OWNER_MISMATCH:$HOME/.openclaw:$(stat -c %U $HOME/.openclaw 2>/dev/null); exit 1; } test -d /var/lib/openclaw || { echo DIR_MISSING:/var/lib/openclaw; exit 1; } test $(stat -c %U /var/lib/openclaw 2>/dev/null) = openclaw || { echo OWNER_MISMATCH:/var/lib/openclaw:$(stat -c %U /var/lib/openclaw 2>/dev/null); exit 1; } test -d /var/log/openclaw || { echo DIR_MISSING:/var/log/openclaw; exit 1; } test $(stat -c %U /var/log/openclaw 2>/dev/null) = openclaw || { echo OWNER_MISMATCH:/var/log/openclaw:$(stat -c %U /var/log/openclaw 2>/dev/null); exit 1; } test -d /opt/openclaw || { echo DIR_MISSING:/opt/openclaw; exit 1; } test $(stat -c %U /opt/openclaw 2>/dev/null) = openclaw || { echo OWNER_MISMATCH:/opt/openclaw:$(stat -c %U /opt/openclaw 2>/dev/null); exit 1; } echo LOCKDOWN_VALID 
+[07:27:03.176] [Debug] cmd.exit: direct child exit observed
+[07:27:03.178] [Debug] cmd.done: wsl.exe exit=0 (219ms)
+[07:27:03.179] [Debug] Lockdown verify exit=0 stdout=LOCKDOWN_VALID stderr=
+[07:27:03.180] [Info] WSL lockdown validated: all invariants verified
+[07:27:03.180] [Info] step.completed: validate-wsl-lockdown  Success
+  û Validate WSL lockdown (2.8s)
+[07:27:03.182] [Info] step.started: Install OpenClaw CLI
+   Install OpenClaw CLI
+[07:27:03.184] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:27:33.230] [Debug] cmd.exit: direct child exit observed
+[07:27:33.232] [Debug] cmd.done: wsl.exe exit=0 (30047ms)
+[07:27:33.235] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -c rm -rf -- /tmp/openclaw-installer-[REDACTED-HEX]
+[07:27:33.452] [Debug] cmd.exit: direct child exit observed
+[07:27:33.455] [Debug] cmd.done: wsl.exe exit=0 (219ms)
+[07:27:33.456] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -c openclaw --version
+[07:27:33.675] [Debug] cmd.exit: direct child exit observed
+[07:27:33.678] [Warn] cmd.done: wsl.exe exit=127 (221ms)
+[07:27:33.679] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -c $HOME/.openclaw/bin/openclaw --version
+[07:27:33.995] [Debug] cmd.exit: direct child exit observed
+[07:27:33.998] [Debug] cmd.done: wsl.exe exit=0 (319ms)
+[07:27:34.011] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u root -- bash -c set -e ln -sfn $HOME/.openclaw/bin/openclaw /usr/local/bin/openclaw echo OPENCLAW_PATH_READY
+[07:27:34.448] [Debug] cmd.exit: direct child exit observed
+[07:27:34.450] [Debug] cmd.done: wsl.exe exit=0 (437ms)
+[07:27:34.451] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -c env -i HOME=$HOME USER=openclaw PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin openclaw --version
+[07:27:34.770] [Debug] cmd.exit: direct child exit observed
+[07:27:34.773] [Debug] cmd.done: wsl.exe exit=0 (321ms)
+[07:27:34.773] [Info] OpenClaw CLI available on default PATH: OpenClaw 2026.12.10 (0f68edc)
+[07:27:34.774] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -c $HOME/.openclaw/tools/node/bin/node --version
+[07:27:34.995] [Debug] cmd.exit: direct child exit observed
+[07:27:34.996] [Debug] cmd.done: wsl.exe exit=0 (222ms)
+[07:27:34.997] [Info] Gateway Node runtime: v24.22.1
+[07:27:34.997] [Info] OpenClaw CLI version: OpenClaw 2026.12.10 (0f68edc)
+[07:27:34.997] [Info] step.completed: install-cli  Success
+  û Install OpenClaw CLI (31.8s)
+[07:27:34.998] [Info] step.started: Verifying Local AI access from WSL
+   Verifying Local AI access from WSL
+[07:27:35.000] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u openclaw -- bash -s
+[07:27:35.230] [Debug] cmd.exit: direct child exit observed
+[07:27:35.269] [Debug] cmd.done: wsl.exe exit=0 (231ms)
+[07:27:35.273] [Info] step.completed: verify-local-ai-wsl  Success
+  û Verifying Local AI access from WSL (0.3s)
+[07:27:35.274] [Info] Skipping step: Install Tailscale in WSL
+  ? Install Tailscale in WSL
+[07:27:35.277] [Info] Skipping step: Authorize Tailscale gateway
+  ? Authorize Tailscale gateway
+[07:27:35.278] [Info] step.started: Configure gateway
+   Configure gateway
+[07:27:35.286] [Info] Gateway node command allowlist (gateway.nodes.commands.allow) derived from setup capabilities: ["browser.proxy","camera.clip","camera.list","camera.snap","canvas.a2ui.dump","canvas.a2ui.push","canvas.a2ui.pushJSONL","canvas.a2ui.reset","canvas.caps","canvas.eval","canvas.hide","canvas.navigate","canvas.present","canvas.snapshot","device.info","device.status","dir.fetch","dir.list","file.create","file.fetch","file.stat","file.write","fs.listDir","location.get","screen.record","screen.snapshot","stt.listen","stt.status","stt.transcribe","system.execApprovals.get","system.execApprovals.set","system.notify","system.run","system.run.prepare","system.which","terminal.upload","tts.speak","tts.status"]
+[07:27:35.287] [Info] Configured device-pair public URL for loopback gateway: http://<host>:18790/
+[07:27:35.288] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:27:51.786] [Debug] cmd.exit: direct child exit observed
+[07:27:51.788] [Debug] cmd.done: wsl.exe exit=0 (16499ms)
+[07:27:51.790] [Debug] state: shared_gateway_token [REDACTED]  [[SET]]
+[07:27:51.791] [Info] step.completed: configure-gateway  Success
+  û Configure gateway (16.5s)
+[07:27:51.794] [Info] step.started: Connect gateway to Local AI
+   Connect gateway to Local AI
+[07:27:51.798] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u openclaw -- bash -s
+[07:27:54.736] [Debug] cmd.exit: direct child exit observed
+[07:27:54.739] [Debug] cmd.done: wsl.exe exit=0 (2938ms)
+[07:27:54.747] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u openclaw -- bash -s
+[07:27:59.567] [Debug] cmd.exit: direct child exit observed
+[07:27:59.569] [Debug] cmd.done: wsl.exe exit=0 (4820ms)
+[07:27:59.570] [Info] step.completed: configure-local-ai-gateway  Success
+  û Connect gateway to Local AI (7.8s)
+[07:27:59.572] [Info] step.started: Install gateway service
+   Install gateway service
+[07:27:59.574] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:03.241] [Debug] cmd.exit: direct child exit observed
+[07:28:03.243] [Debug] cmd.done: wsl.exe exit=0 (3669ms)
+[07:28:03.245] [Info] step.completed: install-service  Success
+  û Install gateway service (3.7s)
+[07:28:03.246] [Info] step.started: Start gateway
+   Start gateway
+[07:28:03.249] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -c ss -H -ltnp 'sport = :18790'
+[07:28:03.464] [Debug] cmd.exit: direct child exit observed
+[07:28:03.466] [Debug] cmd.done: wsl.exe exit=0 (216ms)
+[07:28:03.467] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:12.053] [Debug] cmd.exit: direct child exit observed
+[07:28:12.055] [Debug] cmd.done: wsl.exe exit=0 (8587ms)
+[07:28:12.057] [Info] Waiting for gateway startup probe (/startupz)...
+[07:28:12.060] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:12.304] [Debug] cmd.exit: direct child exit observed
+[07:28:12.305] [Debug] cmd.done: wsl.exe exit=0 (244ms)
+[07:28:12.307] [Info] Gateway startup probe reports started (/startupz HTTP 200)
+[07:28:12.308] [Info] step.completed: start-gateway  Success
+  û Start gateway (9.1s)
+[07:28:12.310] [Info] Skipping step: Publish gateway on Tailscale
+  ? Publish gateway on Tailscale
+[07:28:12.311] [Info] step.started: Mint bootstrap token
+   Mint bootstrap token
+[07:28:12.315] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:14.488] [Debug] cmd.exit: direct child exit observed
+[07:28:14.490] [Debug] cmd.done: wsl.exe exit=0 (2174ms)
+[07:28:14.493] [Debug] state: bootstrap_token [REDACTED]  [[SET]]
+[07:28:14.494] [Info] step.completed: mint-token [REDACTED] Success
+  û Mint bootstrap token (2.2s)
+[07:28:14.495] [Info] step.started: Pair operator connection
+   Pair operator connection
+[07:28:14.518] [Info] Gateway record created: id=[REDACTED]
+[07:28:14.539] [Info] Device identity initialized: f6fd2400db79953e...
+[07:28:14.552] [Info] Gateway startup probe from Windows reports started (/startupz HTTP 200)
+[07:28:14.884] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:15.767] [Debug] cmd.exit: direct child exit observed
+[07:28:15.770] [Debug] cmd.done: wsl.exe exit=0 (885ms)
+[07:28:15.777] [Info] [WS] Loaded Ed25519 device identity: [REDACTED]
+[07:28:15.782] [Debug] Operator connection status: Connecting
+[07:28:15.783] [Info] [WS] Connecting to gateway: ws://<host>:18790/
+[07:28:15.789] [Info] [WS] gateway connected, waiting for challenge...
+[07:28:15.793] [Info] [WS] [EVENT] Received event: connect.challenge
+[07:28:15.795] [Info] [WS] [HANDSHAKE] Received connect.challenge: nonce=[REDACTED], ts=1797233295837
+[07:28:16.144] [Info] [WS] [HANDSHAKE]  Sending connect:
+[07:28:16.145] [Info] [WS]   role=operator, clientId=cli, mode=cli
+[07:28:16.146] [Info] [WS]   scopes=[operator.admin, operator.pairing]
+[07:28:16.146] [Info] [WS]   isBootstrap=False, hasDeviceToken=[REDACTED]
+[07:28:16.146] [Info] [WS]   deviceId=[REDACTED]
+[07:28:16.146] [Info] [WS]   nonce=[REDACTED]
+[07:28:16.147] [Info] [WS]   signedAt=1797233295837
+[07:28:16.147] [Info] [WS]   sigToken[REDACTED], preview=[REDACTED]
+[07:28:16.147] [Info] [WS]   signature format=v2, platform=windows, family=Windows
+[07:28:16.148] [Info] [WS] [HANDSHAKE] signed: [REDACTED_HANDSHAKE]
+[07:28:16.150] [Info] [WS] [HANDSHAKE] auth: {"token":"<redacted>"}
+[07:28:16.196] [Warn] [WS] [HANDSHAKE] Connect error from gateway: message="pairing required: device is not approved yet", detailCode=PAIRING_REQUIRED
+[07:28:16.198] [Info] [WS] [HANDSHAKE] Raw error response: {"type":"res","id":"[REDACTED]","ok":false,"error":{"code":"NOT_PAIRED","message":"pairing required: device is not approved yet","details":{"code":"PAIRING_REQUIRED","reason":"not-paired","requestId":"[REDACTED_ID]","remediationHint":"Approve this device from the pending pairing requests.","deviceId":"[REDACTED_TOKEN[REDACTED]","requestedRole":"operator","requestedScopes":["operator.admin","operator.pairing"]...
+[07:28:16.204] [Warn] [WS] [HANDSHAKE] Pairing required (requestId=[REDACTED_ID]). Waiting for approval.
+[07:28:16.205] [Info] [WS] Server closed connection: PolicyViolation - pairing required: device is not approved yet (requestId: [REDACTED_ID])
+[07:28:16.206] [Debug] Operator connection status: Disconnected
+[07:28:16.207] [Info] Pairing required - auto-approving via CLI
+[07:28:16.207] [Info] [WS] Disconnected
+[07:28:16.209] [Info] Approving pairing request: [REDACTED_ID]
+[07:28:16.211] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:17.129] [Debug] cmd.exit: direct child exit observed
+[07:28:17.131] [Debug] cmd.done: wsl.exe exit=0 (919ms)
+[07:28:17.133] [Info] Approve result: exit=0
+[07:28:19.427] [Info] [WS] Loaded Ed25519 device identity: [REDACTED]
+[07:28:19.429] [Debug] Operator connection status: Connecting
+[07:28:19.430] [Info] [WS] Connecting to gateway: ws://<host>:18790/
+[07:28:19.434] [Info] [WS] gateway connected, waiting for challenge...
+[07:28:19.434] [Info] [WS] [EVENT] Received event: connect.challenge
+[07:28:19.435] [Info] [WS] [HANDSHAKE] Received connect.challenge: nonce=[REDACTED], ts=1797233299493
+[07:28:19.760] [Info] [WS] [HANDSHAKE]  Sending connect:
+[07:28:19.762] [Info] [WS]   role=operator, clientId=cli, mode=cli
+[07:28:19.763] [Info] [WS]   scopes=[operator.admin, operator.pairing]
+[07:28:19.764] [Info] [WS]   isBootstrap=False, hasDeviceToken=[REDACTED]
+[07:28:19.764] [Info] [WS]   deviceId=[REDACTED]
+[07:28:19.765] [Info] [WS]   nonce=[REDACTED]
+[07:28:19.765] [Info] [WS]   signedAt=1797233299493
+[07:28:19.766] [Info] [WS]   sigToken[REDACTED], preview=[REDACTED]
+[07:28:19.766] [Info] [WS]   signature format=v2, platform=windows, family=Windows
+[07:28:19.766] [Info] [WS] [HANDSHAKE] signed: [REDACTED_HANDSHAKE]
+[07:28:19.767] [Info] [WS] [HANDSHAKE] auth: {"token":"<redacted>"}
+[07:28:19.780] [Info] [WS] [HANDSHAKE] Received hello-ok!
+[07:28:19.786] [Info] [WS] [HANDSHAKE] deviceId=[REDACTED], scopes=[operator.admin, operator.pairing], mainSession=[REDACTED_SESSION_KEY]
+[07:28:19.790] [Info] [WS] Device token [REDACTED]
+[07:28:19.791] [Info] [WS] Operator device token [REDACTED] for reconnect
+[07:28:19.791] [Info] Device token [REDACTED] from gateway
+[07:28:19.791] [Info] [WS] Handshake complete (hello-ok)
+[07:28:19.791] [Info] [WS] Granted operator scopes: operator.admin, operator.pairing
+[07:28:19.791] [Info] [WS] Main session key: [REDACTED_SESSION_KEY]
+[07:28:19.792] [Info] [WS] Parsed 1 presence entries from handshake
+[07:28:19.793] [Debug] Operator connection status: Connected
+[07:28:19.793] [Info] Operator paired successfully after approval
+[07:28:19.798] [Info] [WS] Disconnected
+[07:28:19.799] [Info] Operator paired - finalization deferred to after node pairing
+[07:28:19.799] [Info] step.completed: pair-operator  Success
+  û Pair operator connection (5.3s)
+[07:28:19.800] [Info] step.started: Pair node connection
+   Pair node connection
+[07:28:19.808] [Info] Gateway startup probe from Windows reports started (/startupz HTTP 200)
+[07:28:20.119] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:20.308] [Debug] [WS] [GatewayClient] sessions.list suppressed before handshake
+[07:28:20.311] [Debug] [WS] [GatewayClient] sessions.subscribe suppressed before handshake
+[07:28:20.312] [Info] [WS] [SUBSCRIBE] sessions.subscribe sent, result=False
+[07:28:20.313] [Debug] [WS] [GatewayClient] node.list suppressed before handshake
+[07:28:20.314] [Debug] [WS] [GatewayClient] agents.list suppressed before handshake
+[07:28:21.083] [Debug] cmd.exit: direct child exit observed
+[07:28:21.086] [Debug] cmd.done: wsl.exe exit=0 (966ms)
+[07:28:21.422] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:22.687] [Debug] cmd.exit: direct child exit observed
+[07:28:22.688] [Debug] cmd.done: wsl.exe exit=0 (1265ms)
+[07:28:22.691] [Info] [WS] Loaded Ed25519 device identity: [REDACTED]
+[07:28:22.693] [Info] [WS] Registered capability: file (8 commands)
+[07:28:22.694] [Info] [WS] Registered capability: system (6 commands)
+[07:28:22.694] [Info] [WS] Registered capability: canvas (10 commands)
+[07:28:22.695] [Info] [WS] Registered capability: screen (2 commands)
+[07:28:22.697] [Info] [WS] Registered capability: camera (3 commands)
+[07:28:22.698] [Info] [WS] Registered capability: location (1 commands)
+[07:28:22.698] [Info] [WS] Registered capability: tts (2 commands)
+[07:28:22.699] [Info] [WS] Registered capability: stt (3 commands)
+[07:28:22.699] [Info] [WS] Registered capability: device (2 commands)
+[07:28:22.700] [Info] [WS] Registered capability: browser (1 commands)
+[07:28:22.701] [Info] Registered 10 capability categories with 38 total commands
+[07:28:22.703] [Debug] Node connection status: Connecting
+[07:28:22.705] [Info] [WS] Connecting to node: [REDACTED]
+[07:28:22.709] [Info] [WS] node connected, waiting for challenge...
+[07:28:22.712] [Debug] [WS] [NODE] Processing message type: event
+[07:28:22.715] [Info] [WS] [NODE] Received event: connect.challenge
+[07:28:22.718] [Info] [WS] [HANDSHAKE] Received connect.challenge: nonce=[REDACTED], ts=1797233302769
+[07:28:23.056] [Info] [WS] [HANDSHAKE]  Sending connect:
+[07:28:23.058] [Info] [WS] [HANDSHAKE]   role=node, clientId=node-host, mode=node
+[07:28:23.059] [Info] [WS] [HANDSHAKE]   caps=10: [file, system, canvas, screen, camera, location, tts, stt, device, browser]
+[07:28:23.059] [Info] [WS] [HANDSHAKE]   commands=38: [file.stat, file.fetch, dir.list, dir.fetch, file.write, file.create, fs.listDir, terminal.upload, system.notify, system.run, system.run.prepare, system.which, system.execApprovals.get, system.execApprovals.set, canvas.present, canvas.hide, canvas.navigate, canvas.eval, canvas.snapshot, canvas.a2ui.push, canvas.a2ui.pushJSONL, canvas.a2ui.reset, canvas.a2ui.dump, canvas.caps, screen.snapshot, screen.record, camera.list, camera.snap, camera.clip, location.get, tts.speak, tts.status, stt.transcribe, stt.listen, stt.status, device.info, device.status, browser.proxy]
+[07:28:23.061] [Info] [WS] [HANDSHAKE]   isBootstrap=False, hasNodeDeviceToken=[REDACTED]
+[07:28:23.061] [Info] [WS] [HANDSHAKE]   deviceId=[REDACTED]
+[07:28:23.061] [Info] [WS] [HANDSHAKE]   nonce=[REDACTED]
+[07:28:23.062] [Info] [WS] [HANDSHAKE]   signature format=v2, platform=windows, family=Windows
+[07:28:23.063] [Info] [WS] [HANDSHAKE]   auth: {token}
+[07:28:23.078] [Debug] [WS] [NODE] Processing message type: res
+[07:28:23.081] [Info] [WS] [HANDSHAKE] Connect error: message="pairing required: device is asking for a higher role than currently approved", code=NOT_PAIRED, detailCode=PAIRING_REQUIRED
+[07:28:23.081] [Info] [WS] [NODE] Pairing required for this device; reason=role-upgrade, requestId=[REDACTED_ID]
+[07:28:23.082] [Info] [WS] To approve, run: openclaw devices approve [REDACTED_TOKEN[REDACTED]
+[07:28:23.083] [Info] [WS] Server closed connection: PolicyViolation - pairing required: device is asking for a higher role than currently approved (requestId: 98dec2ae-fa94-4a44-82be-3b19f89
+[07:28:23.087] [Debug] Node connection status: Disconnected
+[07:28:23.088] [Info] Node pairing required - auto-approving via CLI
+[07:28:23.088] [Info] [WS] Node disconnected
+[07:28:23.090] [Info] Approving node pairing request: [REDACTED_ID]
+[07:28:23.091] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:24.071] [Debug] cmd.exit: direct child exit observed
+[07:28:24.075] [Debug] cmd.done: wsl.exe exit=0 (983ms)
+[07:28:24.076] [Info] Node approve result: exit=0
+[07:28:26.395] [Info] [WS] Loaded Ed25519 device identity: [REDACTED]
+[07:28:26.397] [Info] [WS] Registered capability: file (8 commands)
+[07:28:26.397] [Info] [WS] Registered capability: system (6 commands)
+[07:28:26.398] [Info] [WS] Registered capability: canvas (10 commands)
+[07:28:26.398] [Info] [WS] Registered capability: screen (2 commands)
+[07:28:26.399] [Info] [WS] Registered capability: camera (3 commands)
+[07:28:26.399] [Info] [WS] Registered capability: location (1 commands)
+[07:28:26.399] [Info] [WS] Registered capability: tts (2 commands)
+[07:28:26.400] [Info] [WS] Registered capability: stt (3 commands)
+[07:28:26.400] [Info] [WS] Registered capability: device (2 commands)
+[07:28:26.400] [Info] [WS] Registered capability: browser (1 commands)
+[07:28:26.400] [Info] Registered 10 capability categories with 38 total commands
+[07:28:26.401] [Debug] Node connection status: Connecting
+[07:28:26.401] [Info] [WS] Connecting to node: [REDACTED]
+[07:28:26.406] [Info] [WS] node connected, waiting for challenge...
+[07:28:26.406] [Debug] [WS] [NODE] Processing message type: event
+[07:28:26.406] [Info] [WS] [NODE] Received event: connect.challenge
+[07:28:26.407] [Info] [WS] [HANDSHAKE] Received connect.challenge: nonce=[REDACTED], ts=1797233306446
+[07:28:26.729] [Info] [WS] [HANDSHAKE]  Sending connect:
+[07:28:26.732] [Info] [WS] [HANDSHAKE]   role=node, clientId=node-host, mode=node
+[07:28:26.732] [Info] [WS] [HANDSHAKE]   caps=10: [file, system, canvas, screen, camera, location, tts, stt, device, browser]
+[07:28:26.733] [Info] [WS] [HANDSHAKE]   commands=38: [file.stat, file.fetch, dir.list, dir.fetch, file.write, file.create, fs.listDir, terminal.upload, system.notify, system.run, system.run.prepare, system.which, system.execApprovals.get, system.execApprovals.set, canvas.present, canvas.hide, canvas.navigate, canvas.eval, canvas.snapshot, canvas.a2ui.push, canvas.a2ui.pushJSONL, canvas.a2ui.reset, canvas.a2ui.dump, canvas.caps, screen.snapshot, screen.record, camera.list, camera.snap, camera.clip, location.get, tts.speak, tts.status, stt.transcribe, stt.listen, stt.status, device.info, device.status, browser.proxy]
+[07:28:26.734] [Info] [WS] [HANDSHAKE]   isBootstrap=False, hasNodeDeviceToken=[REDACTED]
+[07:28:26.735] [Info] [WS] [HANDSHAKE]   deviceId=[REDACTED]
+[07:28:26.736] [Info] [WS] [HANDSHAKE]   nonce=[REDACTED]
+[07:28:26.737] [Info] [WS] [HANDSHAKE]   signature format=v2, platform=windows, family=Windows
+[07:28:26.738] [Info] [WS] [HANDSHAKE]   auth: {token}
+[07:28:26.758] [Debug] [WS] [NODE] Processing message type: res
+[07:28:26.759] [Info] [WS] [HANDSHAKE] Received hello-ok!
+[07:28:26.760] [Info] [WS] Received device token [REDACTED] we are now paired!
+[07:28:26.763] [Info] [WS] Node device token [REDACTED]
+[07:28:26.764] [Info] [WS] Node registered successfully! ID: [REDACTED]
+[07:28:26.764] [Debug] Node connection status: Connected
+[07:28:26.764] [Info] Node paired after approval: f6fd2400db79953e
+[07:28:26.766] [Info] [WS] Node disconnected
+[07:28:26.766] [Info] Node paired - skipping node finalization (operator finalization is last)
+[07:28:26.767] [Info] step.completed: pair-node  Success
+  û Pair node connection (7.0s)
+[07:28:26.767] [Info] step.started: Verify end-to-end connectivity
+   Verify end-to-end connectivity
+[07:28:26.769] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:28.570] [Debug] cmd.exit: direct child exit observed
+[07:28:28.574] [Debug] cmd.done: wsl.exe exit=0 (1803ms)
+[07:28:28.578] [Info] Device token [REDACTED] Performing final operator handshake.
+[07:28:28.581] [Info] Waiting for grace period before final operator handshake...
+[07:28:33.595] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:34.640] [Debug] cmd.exit: direct child exit observed
+[07:28:34.643] [Debug] cmd.done: wsl.exe exit=0 (1044ms)
+[07:28:34.644] [Info] [WS] Loaded Ed25519 device identity: [REDACTED]
+[07:28:34.644] [Debug] Operator connection status: Connecting
+[07:28:34.646] [Info] [WS] Connecting to gateway: ws://<host>:18790/
+[07:28:34.650] [Info] [WS] gateway connected, waiting for challenge...
+[07:28:34.650] [Info] [WS] [EVENT] Received event: connect.challenge
+[07:28:34.651] [Info] [WS] [HANDSHAKE] Received connect.challenge: nonce=[REDACTED], ts=1797233314676
+[07:28:34.973] [Info] [WS] [HANDSHAKE]  Sending connect:
+[07:28:34.974] [Info] [WS]   role=operator, clientId=cli, mode=cli
+[07:28:34.974] [Info] [WS]   scopes=[operator.admin, operator.pairing]
+[07:28:34.974] [Info] [WS]   isBootstrap=False, hasDeviceToken=[REDACTED]
+[07:28:34.975] [Info] [WS]   deviceId=[REDACTED]
+[07:28:34.975] [Info] [WS]   nonce=[REDACTED]
+[07:28:34.975] [Info] [WS]   signedAt=1797233314676
+[07:28:34.975] [Info] [WS]   sigToken[REDACTED], preview=[REDACTED]
+[07:28:34.975] [Info] [WS]   signature format=v2, platform=windows, family=Windows
+[07:28:34.976] [Info] [WS] [HANDSHAKE] signed: [REDACTED_HANDSHAKE]
+[07:28:34.976] [Info] [WS] [HANDSHAKE] auth: {"deviceToken":"<redacted>"}
+[07:28:34.987] [Info] [WS] [HANDSHAKE] Received hello-ok!
+[07:28:34.988] [Info] [WS] [HANDSHAKE] deviceId=[REDACTED], scopes=[operator.admin, operator.pairing], mainSession=[REDACTED_SESSION_KEY]
+[07:28:34.990] [Info] [WS] Device token [REDACTED]
+[07:28:34.991] [Info] [WS] Operator device token [REDACTED] for reconnect
+[07:28:34.991] [Info] Device token [REDACTED] from gateway
+[07:28:34.991] [Info] [WS] Handshake complete (hello-ok)
+[07:28:34.992] [Info] [WS] Granted operator scopes: operator.admin, operator.pairing
+[07:28:34.992] [Info] [WS] Main session key: [REDACTED_SESSION_KEY]
+[07:28:34.995] [Info] [WS] Parsed 2 presence entries from handshake
+[07:28:34.997] [Debug] Operator connection status: Connected
+[07:28:34.997] [Info] Final operator handshake succeeded - tray will connect seamlessly
+[07:28:34.998] [Warn] [WS] gateway reconnecting in 1161ms (attempt 1)
+[07:28:34.999] [Info] [WS] Disconnected
+[07:28:35.004] [Info] Wrote setup-state.json: DistroName=OpenClawGateway-Dev
+[07:28:35.008] [Info] Wrote settings.json: EnableNodeMode=[REDACTED]
+[07:28:35.010] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:35.496] [Debug] [WS] [GatewayClient] sessions.list suppressed before handshake
+[07:28:35.498] [Debug] [WS] [GatewayClient] sessions.subscribe suppressed before handshake
+[07:28:35.498] [Info] [WS] [SUBSCRIBE] sessions.subscribe sent, result=False
+[07:28:35.498] [Debug] [WS] [GatewayClient] node.list suppressed before handshake
+[07:28:35.499] [Debug] [WS] [GatewayClient] agents.list suppressed before handshake
+[07:28:35.946] [Debug] cmd.exit: direct child exit observed
+[07:28:35.950] [Debug] cmd.done: wsl.exe exit=0 (940ms)
+[07:28:35.951] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:37.159] [Debug] cmd.exit: direct child exit observed
+[07:28:37.161] [Debug] cmd.done: wsl.exe exit=0 (1208ms)
+[07:28:37.163] [Info] Draining pending node approval: [REDACTED_ID]
+[07:28:37.164] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:38.067] [Debug] cmd.exit: direct child exit observed
+[07:28:38.068] [Debug] cmd.done: wsl.exe exit=0 (904ms)
+[07:28:38.070] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -- bash -s
+[07:28:39.266] [Debug] cmd.exit: direct child exit observed
+[07:28:39.268] [Debug] cmd.done: wsl.exe exit=0 (1197ms)
+[07:28:39.272] [Info] Cleared persisted bootstrap gateway credential after device pairing
+[07:28:39.272] [Info] step.completed: verify-e2e  Success
+  û Verify end-to-end connectivity (12.5s)
+[07:28:39.274] [Info] Skipping step: Run gateway wizard
+  ? Run gateway wizard
+[07:28:39.275] [Info] step.started: Inject Windows node context
+   Inject Windows node context
+[07:28:39.277] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u openclaw -- bash -c getent passwd "$(id -un)" | cut -d: -f6
+[07:28:39.494] [Debug] cmd.exit: direct child exit observed
+[07:28:39.497] [Debug] cmd.done: wsl.exe exit=0 (218ms)
+[07:28:39.500] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u openclaw -- bash -s
+[07:28:41.657] [Debug] cmd.exit: direct child exit observed
+[07:28:41.659] [Debug] cmd.done: wsl.exe exit=0 (2158ms)
+[07:28:41.661] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u openclaw -- bash -s
+[07:28:43.027] [Debug] cmd.exit: direct child exit observed
+[07:28:43.030] [Warn] cmd.done: wsl.exe exit=1 (1368ms)
+[07:28:43.033] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u openclaw -- bash -s
+[07:28:45.675] [Debug] cmd.exit: direct child exit observed
+[07:28:45.678] [Debug] cmd.done: wsl.exe exit=0 (2644ms)
+[07:28:45.686] [Debug] cmd.start: wsl.exe -d OpenClawGateway-Dev -u openclaw -- bash -s
+[07:28:45.902] [Debug] cmd.exit: direct child exit observed
+[07:28:45.904] [Debug] cmd.done: wsl.exe exit=0 (217ms)
+[07:28:45.905] [Info] Windows node context injected into workspace: $HOME/.openclaw/workspace
+[07:28:45.906] [Info] step.completed: windows-node-context  Success
+  û Inject Windows node context (6.6s)
+[07:28:45.907] [Info] step.started: Start WSL keepalive
+   Start WSL keepalive
+[07:28:45.909] [Info] Launching persistent keepalive for distro: OpenClawGateway-Dev
+[07:28:45.916] [Info] Keepalive process started (PID 23728), distro will stay alive for tray launch
+[07:28:45.919] [Info] Wrote keepalive marker: C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev\wsl-keepalive\OpenClawGateway-Dev.json
+[07:28:45.920] [Info] step.completed: start-keepalive  Success
+  û Start WSL keepalive (0.0s)
+[07:28:45.921] [Info] Pipeline completed successfully in 361.9s
+
+ÍÍÍ SETUP COMPLETE ÍÍÍ
+
+Log: C:\src\owl-2531-proof\C\roaming\Logs\Setup\setup-engine-20261214-072243.jsonl
+Journal: C:\src\owl-2531-proof\C\roaming\Logs\Setup\setup-engine-20261214-072243.journal.jsonl
+

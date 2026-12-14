@@ -1,0 +1,20 @@
+{
+    "Taken":  "2026-12-13T23:22:43-08:00",
+    "Receipt":  null,
+    "HfHub":  {
+                  "Files":  3,
+                  "Bytes":  36182572800,
+                  "Newest":  "2026-12-14T06:55:04.2865522Z"
+              },
+    "Engines":  {
+                    "Files":  0,
+                    "Bytes":  0,
+                    "Newest":  null
+                },
+    "ArchiveCache":  {
+                         "Files":  0,
+                         "Bytes":  0,
+                         "Newest":  null
+                     },
+    "NicRxBytes":  790333289867
+}

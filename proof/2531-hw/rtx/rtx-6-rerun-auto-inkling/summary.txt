@@ -1,0 +1,24 @@
+﻿label=rtx-6-rerun-auto-inkling exe=C:\src\owl-2531-proof\pub-8dcfe73-dev\OpenClaw.Tray.WinUI.exe
+config: bundled default-config.json, LocalAi.Enabled=true, LocalAi.SelectedModelId=null
+  cfg> "LocalAi": {
+  cfg> "Enabled": true,
+  cfg> "SelectedModelId": null,
+  cfg> "Port": 0,
+  cfg> "WslMirroredNetworkingConsent": false,
+  cfg> "HealthTimeoutSeconds": 90,
+  cfg> "AcquisitionTimeoutSeconds": 7200,
+  cfg> "InferenceTimeoutSeconds": 600
+  cfg> }
+flags: --force-setup --replace-existing
+C: free GiB before: 160.8
+receipt before: E6D976EF1261BD989ACF8FDE49B5B311339B147B4A45BC0B707135ACD26A88B7 2026-12-14T07:26:23.2268127Z
+hf-hub before: 5 files, 48191794528 bytes
+start 2026-12-13T23:28:56-08:00
+end 2026-12-13T23:32:15-08:00 exit=0 elapsed=3.3 min
+receipt after: 624F6033B0037AEAD493351A0CEF0210CE01BBC6876A6FEECFAC083DB6DDCE24 2026-12-14T07:29:45.7118131Z
+receipt unchanged (sha256 and mtime): False
+hf-hub after: 5 files, 48191794528 bytes (delta 0), newest 2026-12-14T07:26:13.4286059Z (before 2026-12-14T07:26:13.4286059Z)
+engines after: 45 files, delta bytes 0, newest 2026-12-14T07:23:00.8810696Z (before 2026-12-14T07:23:00.8810696Z)
+archive cache after: delta bytes 0
+NIC received during run: 0.85 GiB (machine-wide)
+llama-server processes now: 

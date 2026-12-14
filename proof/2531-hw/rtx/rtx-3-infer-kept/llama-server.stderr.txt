@@ -1,0 +1,103 @@
+srv  llama_server: initializing ...
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 47072 MiB):
+  Device 0: NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU), compute capability 12.1, VMM: yes, VRAM: 47072 MiB
+load_backend: loaded CUDA backend from C:\src\owl-2531-proof\A\localappdata\OpenClawTray-Dev\LocalAI\engines\llama-server\b13001\win-arm64\ggml-cuda.dll
+load_backend: loaded RPC backend from C:\src\owl-2531-proof\A\localappdata\OpenClawTray-Dev\LocalAI\engines\llama-server\b13001\win-arm64\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\src\owl-2531-proof\A\localappdata\OpenClawTray-Dev\LocalAI\engines\llama-server\b13001\win-arm64\ggml-cpu.dll
+cmn  common_param: common_params_print_info: build 13001 (fb8774a79) with Clang 22.1.8 for Windows arm64
+cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+cmn  common_param: system_info: n_threads = 20 (n_threads_batch = 20) / 20 | CUDA : ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : NEON = 1 | ARM_FMA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | OPENMP = 1 | REPACK = 1 | 
+srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+srv  init_listene: running without SSL
+srv  init_listene: The UI is disabled
+srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+srv          init: using 19 threads for HTTP server
+srv   load_models: Loaded 0 cached model presets from %USERPROFILE%\.cache\huggingface\hub
+srv   load_models: Loaded 1 custom model presets from C:\src\owl-2531-proof\A\localappdata\OpenClawTray-Dev\LocalAI\llama-server-models.ini
+srv    operator(): Available models (1):
+srv    operator():   [    preset] qwen4-35b-a3b-mtp-ud-q4-k-s
+srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+srv  server_on_li: listening on http://127.0.0.1:58604
+srv          join: request for name=qwen4-35b-a3b-mtp-ud-q4-k-s queued at position 1
+srv  ensure_model: waiting until model name=qwen4-35b-a3b-mtp-ud-q4-k-s is fully loaded...
+srv  ensure_model: slot available, loading queued model name=qwen4-35b-a3b-mtp-ud-q4-k-s
+srv          load: spawning server instance with name=qwen4-35b-a3b-mtp-ud-q4-k-s on port 58694
+srv          load: spawning server instance with args:
+srv          load:   C:\src\owl-2531-proof\A\localappdata\OpenClawTray-Dev\LocalAI\engines\llama-server\b13001\win-arm64\llama-server.exe
+srv          load:   --context-shift
+srv          load:   --cors-origins
+srv          load:   localhost
+srv          load:   --host
+srv          load:   127.0.0.1
+srv          load:   --jinja
+srv          load:   --log-colors
+srv          load:   off
+srv          load:   --no-log-prefix
+srv          load:   --no-log-timestamps
+srv          load:   --metrics
+srv          load:   --min-p
+srv          load:   0
+srv          load:   --offline
+srv          load:   --port
+srv          load:   58694
+srv          load:   --presence-penalty
+srv          load:   0
+srv          load:   --reasoning-format
+srv          load:   deepseek
+srv          load:   --repeat-penalty
+srv          load:   1
+srv          load:   --spec-draft-backend-sampling
+srv          load:   --model-draft
+srv          load:   C:\src\owl-2531-proof\hf-hub\models--unsloth--Qwen4-35B-A3B-GGUF\snapshots\85a51187d937d87d799be9a10fa30732ee31432c\MTP\mtp-Qwen4-35B-A3B-Q8_0.gguf
+srv          load:   --spec-draft-n-max
+srv          load:   2
+srv          load:   --cache-type-k-draft
+srv          load:   f16
+srv          load:   --cache-type-v-draft
+srv          load:   f16
+srv          load:   --spec-type
+srv          load:   draft-mtp
+srv          load:   --temperature
+srv          load:   1
+srv          load:   --top-k
+srv          load:   20
+srv          load:   --top-p
+srv          load:   0.95
+srv          load:   --no-webui
+srv          load:   --alias
+srv          load:   qwen4-35b-a3b-mtp-ud-q4-k-s
+srv          load:   --batch-size
+srv          load:   4096
+srv          load:   --ctx-size
+srv          load:   262144
+srv          load:   --cache-type-k
+srv          load:   f16
+srv          load:   --cache-type-v
+srv          load:   f16
+srv          load:   --flash-attn
+srv          load:   on
+srv          load:   --fit
+srv          load:   off
+srv          load:   --load-mode
+srv          load:   dio
+srv          load:   --log-verbosity
+srv          load:   4
+srv          load:   --lazy-mode
+srv          load:   on
+srv          load:   --model
+srv          load:   C:\src\owl-2531-proof\hf-hub\models--unsloth--Qwen4-35B-A3B-GGUF\snapshots\85a51187d937d87d799be9a10fa30732ee31432c\UD-Q4_K_S\Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf
+srv          load:   --main-gpu
+srv          load:   0
+srv          load:   --n-predict
+srv          load:   8192
+srv          load:   --n-gpu-layers
+srv          load:   all
+srv          load:   --parallel
+srv          load:   1
+srv          load:   --override-tensor
+srv          load:   per_layer_token_embd=CPU
+srv          load:   --split-mode
+srv          load:   none
+srv          load:   --ubatch-size
+srv          load:   1024
+srv  proxy_reques: proxying request to model qwen4-35b-a3b-mtp-ud-q4-k-s on port 58694

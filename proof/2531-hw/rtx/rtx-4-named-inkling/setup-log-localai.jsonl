@@ -1,0 +1,7 @@
+﻿{"Timestamp":"2026-12-14T07:21:16.0610591+00:00","StepId":"preflight-local-ai-hardware","Event":"started"}
+{"Timestamp":"2026-12-14T07:21:16.3295316+00:00","StepId":"preflight-local-ai-hardware","Event":"completed","Outcome":"Success","Elapsed":"00:00:00.2666872","Detail":"Selected Inkling 2 Mini (UD-IQ3_XXS) for NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)."}
+{"Timestamp":"2026-12-14T07:21:16.5565408+00:00","StepId":"reconcile-local-ai-installation","Event":"started"}
+{"Timestamp":"2026-12-14T07:21:16.5901243+00:00","StepId":"reconcile-local-ai-installation","Event":"completed","Outcome":"FailedTerminal","Elapsed":"00:00:00.0055220","Detail":"The existing Local AI installation could not be reused safely: The existing managed Local AI installation does not match the selected runtime, GPU, and model recipe. Run uninstall to remove it before retrying setup."}
+{"Timestamp":"2026-12-14T07:21:16.5935617+00:00","StepId":"reconcile-local-ai-installation","Event":"rollback_ok"}
+{"Timestamp":"2026-12-14T07:21:16.5954928+00:00","StepId":"preflight-local-ai-hardware","Event":"rollback_ok"}
+{"Timestamp":"2026-12-14T07:21:16.5960689+00:00","StepId":"_pipeline","Event":"pipeline_failed","Detail":"step=reconcile-local-ai-installation, message=The existing Local AI installation could not be reused safely: The existing managed Local AI installation does not match the selected runtime, GPU, and model recipe. Run uninstall to remove it before retrying setup."}

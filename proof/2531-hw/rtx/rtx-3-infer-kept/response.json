@@ -1,0 +1,39 @@
+﻿{
+    "choices":  [
+                    {
+                        "finish_reason":  "stop",
+                        "index":  0,
+                        "message":  {
+                                        "role":  "assistant",
+                                        "content":  "ready",
+                                        "reasoning_content":  "The user asks me to reply with exactly one word: \"ready\". I should comply."
+                                    }
+                    }
+                ],
+    "created":  1797232858,
+    "model":  "qwen4-35b-a3b-mtp-ud-q4-k-s",
+    "system_fingerprint":  "b13001-fb8774a79",
+    "object":  "chat.completion",
+    "usage":  {
+                  "completion_tokens":  21,
+                  "prompt_tokens":  29,
+                  "total_tokens":  50,
+                  "prompt_tokens_details":  {
+                                                "cached_tokens":  0
+                                            }
+              },
+    "id":  "chatcmpl-cJyCIyIFH5gUICVKt7LZ49tou1CNVv88",
+    "timings":  {
+                    "cache_n":  0,
+                    "prompt_n":  29,
+                    "prompt_ms":  1195.432,
+                    "prompt_per_token_ms":  41.22179310344828,
+                    "prompt_per_second":  24.25901264145514,
+                    "predicted_n":  21,
+                    "predicted_ms":  323.456,
+                    "predicted_per_token_ms":  16.172800000000002,
+                    "predicted_per_second":  61.832212109220414,
+                    "draft_n":  18,
+                    "draft_n_accepted":  11
+                }
+}

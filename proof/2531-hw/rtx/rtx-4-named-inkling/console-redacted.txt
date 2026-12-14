@@ -1,0 +1,66 @@
+﻿OpenClaw Setup: running SetupEngine (headless)
+  Arguments:  --headless --rollback-on-failure --data-dir C:\src\owl-2531-proof\A\roaming --local-data-dir C:\src\owl-2531-proof\A\localappdata\OpenClawTray-Dev --distro-name OpenClawGateway-Dev --gateway-port 18790 --config C:\src\owl-2531-proof\out\rtx-4-named-inkling\setup-config.json
+
+OpenClaw Setup Engine v2026.12.10-proof-2531-head.1
+ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
+Loading config from: C:\src\owl-2531-proof\out\rtx-4-named-inkling\setup-config.json
+Log file: C:\src\owl-2531-proof\A\roaming\Logs\Setup\setup-engine-20261214-072116.jsonl
+Distro: OpenClawGateway-Dev
+Gateway: ws://127.0.0.1:18790
+Gateway release: npm latest (protocol v4)
+Mode: SETUP
+
+[07:21:16.032] [Info] Setup engine starting
+[07:21:16.052] [Info] Pipeline starting with 34 steps
+[07:21:16.054] [Info] step.started: Validate WSL distro install path
+   Validate WSL distro install path
+[07:21:16.056] [Info] step.completed: validate-distro-path  Success
+  û Validate WSL distro install path (0.0s)
+[07:21:16.058] [Info] step.started: Verify Windows OS
+   Verify Windows OS
+[07:21:16.059] [Info] OS: Windows 10.0.28000.0 (64-bit)
+[07:21:16.059] [Info] step.completed: preflight-os  Success
+  û Verify Windows OS (0.0s)
+[07:21:16.060] [Info] step.started: Checking Local AI compatibility
+   Checking Local AI compatibility
+[07:21:16.324] [Info] Selected qualified Local AI plan
+[07:21:16.328] [Info] step.completed: preflight-local-ai-hardware  Success
+  û Checking Local AI compatibility (0.3s)
+[07:21:16.330] [Info] step.started: Inspect WSL compatibility
+   Inspect WSL compatibility
+[07:21:16.335] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --version
+[07:21:16.436] [Debug] cmd.exit: direct child exit observed
+[07:21:16.440] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (102ms)
+[07:21:16.443] [Info] WSL version output: WSL version: <ip> Kernel version: <ip>-1 WSLg version: 1.0.79 MSRDC version: 1.2.7391 Direct3D version: 1.611.1-81528511 DXCore version: 10.0.26100.1-240331-1435.ge-release Windows version: 10.0.28000.3501
+[07:21:16.444] [Info] WSL direct named install is supported (version <ip>)
+[07:21:16.444] [Debug] cmd.start: C:\WINDOWS\System32\wsl.exe --status
+[07:21:16.541] [Debug] cmd.exit: direct child exit observed
+[07:21:16.543] [Debug] cmd.done: C:\WINDOWS\System32\wsl.exe exit=0 (98ms)
+[07:21:16.546] [Info] step.completed: preflight-wsl  Success
+  û Inspect WSL compatibility (0.2s)
+[07:21:16.548] [Info] Skipping step: Check Windows Tailscale
+  ? Check Windows Tailscale
+[07:21:16.549] [Info] step.started: Prepare WSL platform
+   Prepare WSL platform
+[07:21:16.553] [Info] step.completed: ensure-wsl-platform  Success
+  û Prepare WSL platform (0.0s)
+[07:21:16.555] [Info] step.started: Checking for an existing Local AI installation
+   Checking for an existing Local AI installation
+[07:21:16.562] [Info] step.completed: reconcile-local-ai-installation  FailedTerminal
+[07:21:16.586] [Error] step.exception: reconcile-local-ai-installation: InvalidDataException: The existing managed Local AI installation does not match the selected runtime, GPU, and model recipe.
+  ? Checking for an existing Local AI installation (0.0s)
+[07:21:16.591] [Warn] SetupPipeline: Step 'reconcile-local-ai-installation' failed: The existing Local AI installation could not be reused safely: The existing managed Local AI installation does not match the selected runtime, GPU, and model recipe. Run uninstall to remove it before retrying setup.
+[07:21:16.592] [Warn] Attempting cleanup for failed step: Checking for an existing Local AI installation
+[07:21:16.594] [Warn] Rolling back 5 completed steps
+[07:21:16.594] [Info] Rolling back: Prepare WSL platform
+[07:21:16.594] [Info] Rolling back: Inspect WSL compatibility
+[07:21:16.595] [Info] Rolling back: Checking Local AI compatibility
+[07:21:16.595] [Info] Rolling back: Verify Windows OS
+[07:21:16.595] [Info] Rolling back: Validate WSL distro install path
+
+ÍÍÍ SETUP FAILED ÍÍÍ
+  The existing Local AI installation could not be reused safely: The existing managed Local AI installation does not match the selected runtime, GPU, and model recipe. Run uninstall to remove it before retrying setup.
+
+Log: C:\src\owl-2531-proof\A\roaming\Logs\Setup\setup-engine-20261214-072116.jsonl
+Journal: C:\src\owl-2531-proof\A\roaming\Logs\Setup\setup-engine-20261214-072116.journal.jsonl
+

@@ -1,0 +1,18 @@
+﻿{"Timestamp":"2026-12-14T07:22:44.0191414+00:00","StepId":"preflight-local-ai-hardware","Event":"started"}
+{"Timestamp":"2026-12-14T07:22:44.3850005+00:00","StepId":"preflight-local-ai-hardware","Event":"completed","Outcome":"Success","Elapsed":"00:00:00.3651180","Detail":"Selected Inkling 2 Mini (UD-IQ3_XXS) for NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)."}
+{"Timestamp":"2026-12-14T07:22:44.5978763+00:00","StepId":"reconcile-local-ai-installation","Event":"started"}
+{"Timestamp":"2026-12-14T07:22:44.6025719+00:00","StepId":"reconcile-local-ai-installation","Event":"completed","Outcome":"Skipped","Elapsed":"00:00:00.0020279","Detail":"No completed managed Local AI installation was found."}
+{"Timestamp":"2026-12-14T07:22:44.6043934+00:00","StepId":"acquire-local-ai-runtime","Event":"started"}
+{"Timestamp":"2026-12-14T07:23:01.7128147+00:00","StepId":"acquire-local-ai-runtime","Event":"completed","Outcome":"Success","Elapsed":"00:00:17.1061974","Detail":"Installed llama-server b13075."}
+{"Timestamp":"2026-12-14T07:23:01.7150787+00:00","StepId":"acquire-local-ai-model","Event":"started"}
+{"Timestamp":"2026-12-14T07:26:13.8387592+00:00","StepId":"acquire-local-ai-model","Event":"completed","Outcome":"Success","Elapsed":"00:03:12.1203388","Detail":"Downloaded Inkling 2 Mini (UD-IQ3_XXS) from its pinned Hugging Face revision."}
+{"Timestamp":"2026-12-14T07:26:13.8413479+00:00","StepId":"persist-local-ai-manifest","Event":"started"}
+{"Timestamp":"2026-12-14T07:26:13.8831279+00:00","StepId":"persist-local-ai-manifest","Event":"completed","Outcome":"Success","Elapsed":"00:00:00.0385153","Detail":"Recorded the verified llama-server and Hugging Face installation."}
+{"Timestamp":"2026-12-14T07:26:13.8861269+00:00","StepId":"start-local-ai-runtime","Event":"started"}
+{"Timestamp":"2026-12-14T07:26:23.2471419+00:00","StepId":"start-local-ai-runtime","Event":"completed","Outcome":"Success","Elapsed":"00:00:09.3579790","Detail":"The companion-owned llama-server router is healthy. The model remains unloaded until the first request."}
+{"Timestamp":"2026-12-14T07:26:23.2506339+00:00","StepId":"configure-local-ai-wsl-networking","Event":"started"}
+{"Timestamp":"2026-12-14T07:26:23.2573206+00:00","StepId":"configure-local-ai-wsl-networking","Event":"completed","Outcome":"Skipped","Elapsed":"00:00:00.0044904","Detail":"WSL mirrored networking is already enabled."}
+{"Timestamp":"2026-12-14T07:27:34.9986876+00:00","StepId":"verify-local-ai-wsl","Event":"started"}
+{"Timestamp":"2026-12-14T07:27:35.2742301+00:00","StepId":"verify-local-ai-wsl","Event":"completed","Outcome":"Success","Elapsed":"00:00:00.2746691","Detail":"The app-owned WSL distro can reach llama-server on \u003Cip\u003E:58724."}
+{"Timestamp":"2026-12-14T07:27:51.7955814+00:00","StepId":"configure-local-ai-gateway","Event":"started"}
+{"Timestamp":"2026-12-14T07:27:59.5714096+00:00","StepId":"configure-local-ai-gateway","Event":"completed","Outcome":"Success","Elapsed":"00:00:07.7739682","Detail":"Gateway configured to use the managed llama-server provider"}

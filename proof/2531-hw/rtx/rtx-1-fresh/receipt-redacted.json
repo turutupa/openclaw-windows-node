@@ -1,0 +1,62 @@
+﻿{
+  "schemaVersion": 5,
+  "engine": "llama-server",
+  "engineVersion": "b13001",
+  "architecture": "arm64",
+  "runtimeId": "b13001-cuda13-arm64",
+  "modelCatalogId": "qwen4-35b-a3b-mtp-ud-q4-k-s",
+  "selectedGpuId": "GPU-<uuid>",
+  "executablePath": "engines\\llama-server\\b13001\\win-arm64\\llama-server.exe",
+  "runtimeAssets": [
+    {
+      "fileName": "llama-b13001-bin-win-cuda-13.5-arm64.zip",
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/releases/download/b13001/llama-b13001-bin-win-cuda-13.5-arm64.zip",
+      "sizeBytes": 221923892,
+      "sha256": "65437c507716b65eacc2ee8fd559fb57c819c019ffd21a12272933303b7f95ed"
+    },
+    {
+      "fileName": "cudart-llama-bin-win-cuda-13.5-arm64.zip",
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/releases/download/b13001/cudart-llama-bin-win-cuda-13.5-arm64.zip",
+      "sizeBytes": 278821062,
+      "sha256": "f89e7b2457f627d052dd99f42205ddfd01964454809754cdc649cffc74320dca"
+    }
+  ],
+  "modelPath": "models\\unsloth\\Qwen4-35B-A3B-GGUF\\85a51187d937d87d799be9a10fa30732ee31432c\\UD-Q4_K_S\\Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
+  "modelCacheRoot": "C:\\src\\owl-2531-proof\\hf-hub",
+  "cachedModelPath": "C:\\src\\owl-2531-proof\\hf-hub\\models--unsloth--Qwen4-35B-A3B-GGUF\\snapshots\\85a51187d937d87d799be9a10fa30732ee31432c\\UD-Q4_K_S\\Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
+  "modelId": "unsloth/Qwen4-35B-A3B-GGUF@85a51187d937d87d799be9a10fa30732ee31432c",
+  "modelAlias": "qwen4-35b-a3b-mtp-ud-q4-k-s",
+  "modelAsset": {
+    "fileName": "Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
+    "sourceUrl": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf?download=true",
+    "sizeBytes": 22655508576,
+    "sha256": "2c7ff82385a3c49321cc38c45f9f69b637d896237ee9d8111c3dbe7b6c5e79df"
+  },
+  "additionalModelAssets": [
+    {
+      "fileName": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+      "sourceUrl": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf?download=true",
+      "sizeBytes": 2006805984,
+      "sha256": "397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89"
+    },
+    {
+      "fileName": "Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf",
+      "sourceUrl": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf?download=true",
+      "sizeBytes": 11520258240,
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+  ],
+  "additionalModelPaths": [
+    "C:\\src\\owl-2531-proof\\hf-hub\\models--unsloth--Qwen4-35B-A3B-GGUF\\snapshots\\85a51187d937d87d799be9a10fa30732ee31432c\\MTP\\mtp-Qwen4-35B-A3B-Q8_0.gguf",
+    "C:\\src\\owl-2531-proof\\hf-hub\\models--unsloth--Qwen4-35B-A3B-GGUF\\snapshots\\85a51187d937d87d799be9a10fa30732ee31432c\\UD-Q4_K_S\\Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf"
+  ],
+  "requestedPort": 0,
+  "endpoint": "http://127.0.0.1:58455/v1",
+  "gatewayFallbackModel": null,
+  "contextLength": 262144,
+  "keyCachePrecision": "f16",
+  "valueCachePrecision": "f16",
+  "draftKeyCachePrecision": "f16",
+  "draftValueCachePrecision": "f16",
+  "installedAtUtc": "2026-12-14T06:55:12.4387347+00:00"
+}

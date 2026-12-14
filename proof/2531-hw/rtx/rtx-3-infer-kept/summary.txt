@@ -1,0 +1,16 @@
+﻿receipt model=qwen4-35b-a3b-mtp-ud-q4-k-s context=262144 runtime=b13001-cuda13-arm64 arch=arm64 port=58604
+receipt sha256 before: 539118C1AEEE79545A4D79FB3490EE1DE8EB64101A98CC329465F1D06D3C949E
+preset exists: True
+router not running after setup exited; starting the receipt's llama-server with the product's router argv
+router health: True (pid 10168)
+GET /v1/models: qwen4-35b-a3b-mtp-ud-q4-k-s
+POST /v1/chat/completions model=qwen4-35b-a3b-mtp-ud-q4-k-s prompt='Reply with exactly one word: ready' max_tokens=256 temperature=0
+HTTP 200 in 9.4 s (includes first-request model load)
+response.model: qwen4-35b-a3b-mtp-ud-q4-k-s  finish_reason: stop
+content: ready
+reasoning_content: 74 chars
+usage: prompt=29 completion=21
+timings: prompt 24.3 tok/s, generation 61.8 tok/s
+nvidia-smi after request: NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU), 31125 MiB, 31232 MiB, 621.47 | NVIDIA NPU, [N/A], [N/A], 621.47
+receipt sha256 after: 539118C1AEEE79545A4D79FB3490EE1DE8EB64101A98CC329465F1D06D3C949E
+stopped the router started by this proof (pid 10168)

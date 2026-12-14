@@ -1,0 +1,37 @@
+﻿{
+    "choices":  [
+                    {
+                        "finish_reason":  "stop",
+                        "index":  0,
+                        "message":  {
+                                        "role":  "assistant",
+                                        "content":  "ready",
+                                        "reasoning_content":  "The user asks: \"Reply with exactly one word: ready\". Need answer exactly one word. Need ensure final only one word. The word should be \"ready\" likely. No extra punctuation. Final exactly ready."
+                                    }
+                    }
+                ],
+    "created":  1797233558,
+    "model":  "inkling-2-mini-ud-iq3-xxs",
+    "system_fingerprint":  "b13075-c0bdc415b",
+    "object":  "chat.completion",
+    "usage":  {
+                  "completion_tokens":  53,
+                  "prompt_tokens":  22,
+                  "total_tokens":  75,
+                  "prompt_tokens_details":  {
+                                                "cached_tokens":  0
+                                            }
+              },
+    "id":  "chatcmpl-AGlincWTcjt5u3o2fHL90PDITGNfK2no",
+    "timings":  {
+                    "cache_n":  0,
+                    "prompt_n":  22,
+                    "prompt_ms":  1099.907,
+                    "prompt_per_token_ms":  49.99577272727272,
+                    "prompt_per_second":  20.001691052061677,
+                    "predicted_n":  53,
+                    "predicted_ms":  1768.201,
+                    "predicted_per_token_ms":  34.00386538461539,
+                    "predicted_per_second":  29.408421327665803
+                }
+}

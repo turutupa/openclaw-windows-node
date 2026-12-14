@@ -1,0 +1,24 @@
+{
+    "Taken":  "2026-12-13T23:32:15-08:00",
+    "Receipt":  {
+                    "Sha256":  "624F6033B0037AEAD493351A0CEF0210CE01BBC6876A6FEECFAC083DB6DDCE24",
+                    "Bytes":  2787,
+                    "LastWriteUtc":  "2026-12-14T07:29:45.7118131Z"
+                },
+    "HfHub":  {
+                  "Files":  5,
+                  "Bytes":  48191794528,
+                  "Newest":  "2026-12-14T07:26:13.4286059Z"
+              },
+    "Engines":  {
+                    "Files":  45,
+                    "Bytes":  635404557,
+                    "Newest":  "2026-12-14T07:23:00.8810696Z"
+                },
+    "ArchiveCache":  {
+                         "Files":  3,
+                         "Bytes":  501266930,
+                         "Newest":  "2026-12-14T07:23:01.6913537Z"
+                     },
+    "NicRxBytes":  804885060232
+}

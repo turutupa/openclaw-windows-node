@@ -1,0 +1,23 @@
+﻿label=rtx-5-named-inkling-fresh exe=C:\src\owl-2531-proof\pub-8dcfe73-dev\OpenClaw.Tray.WinUI.exe
+config: bundled default-config.json, LocalAi.Enabled=true, LocalAi.SelectedModelId=inkling-2-mini-ud-iq3-xxs
+  cfg> "LocalAi": {
+  cfg> "Enabled": true,
+  cfg> "SelectedModelId": "inkling-2-mini-ud-iq3-xxs",
+  cfg> "Port": 0,
+  cfg> "WslMirroredNetworkingConsent": false,
+  cfg> "HealthTimeoutSeconds": 90,
+  cfg> "AcquisitionTimeoutSeconds": 7200,
+  cfg> "InferenceTimeoutSeconds": 600
+  cfg> }
+flags: 
+C: free GiB before: 186.8
+receipt before: none
+hf-hub before: 3 files, 36182572800 bytes
+start 2026-12-13T23:22:43-08:00
+end 2026-12-13T23:28:46-08:00 exit=0 elapsed=6.0 min
+receipt after: E6D976EF1261BD989ACF8FDE49B5B311339B147B4A45BC0B707135ACD26A88B7 2026-12-14T07:26:23.2268127Z
+hf-hub after: 5 files, 48191794528 bytes (delta 12009221728), newest 2026-12-14T07:26:13.4286059Z (before 2026-12-14T06:55:04.2865522Z)
+engines after: 45 files, delta bytes 635404557, newest 2026-12-14T07:23:00.8810696Z (before )
+archive cache after: delta bytes 501266930
+NIC received during run: 12.71 GiB (machine-wide)
+llama-server processes now: 

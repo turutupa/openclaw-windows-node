@@ -1,0 +1,109 @@
+srv  llama_server: initializing ...
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 47072 MiB):
+  Device 0: NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU), compute capability 12.1, VMM: yes, VRAM: 47072 MiB
+load_backend: loaded CUDA backend from C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev\LocalAI\engines\llama-server\b13075\win-arm64\ggml-cuda.dll
+load_backend: loaded RPC backend from C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev\LocalAI\engines\llama-server\b13075\win-arm64\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev\LocalAI\engines\llama-server\b13075\win-arm64\ggml-cpu.dll
+cmn  common_param: common_params_print_info: build 13075 (c0bdc415b) with Clang 22.1.8 for Windows arm64
+cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+cmn  common_param: system_info: n_threads = 20 (n_threads_batch = 20) / 20 | CUDA : ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : NEON = 1 | ARM_FMA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | OPENMP = 1 | REPACK = 1 | 
+srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+srv  init_listene: running without SSL
+srv  init_listene: The UI is disabled
+srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+srv          init: using 19 threads for HTTP server
+srv   load_models: Loaded 0 cached model presets from %USERPROFILE%\.cache\huggingface\hub
+srv   load_models: Loaded 1 custom model presets from C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev\LocalAI\llama-server-models.ini
+mtmd_model_loader: model name:   Inkling 2 Mini
+mtmd_model_loader: description:  
+mtmd_model_loader: GGUF version: 3
+mtmd_model_loader: alignment:    32
+mtmd_model_loader: n_tensors:    422
+mtmd_model_loader: n_kv:         24
+
+mtmd_model_loader: has vision encoder
+srv    operator(): Available models (1):
+srv    operator():   [    preset] inkling-2-mini-ud-iq3-xxs
+srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+srv  server_on_li: listening on http://127.0.0.1:58744
+srv          join: request for name=inkling-2-mini-ud-iq3-xxs queued at position 1
+srv  ensure_model: waiting until model name=inkling-2-mini-ud-iq3-xxs is fully loaded...
+srv  ensure_model: slot available, loading queued model name=inkling-2-mini-ud-iq3-xxs
+srv          load: spawning server instance with name=inkling-2-mini-ud-iq3-xxs on port 58769
+srv          load: spawning server instance with args:
+srv          load:   C:\src\owl-2531-proof\C\localappdata\OpenClawTray-Dev\LocalAI\engines\llama-server\b13075\win-arm64\llama-server.exe
+srv          load:   --context-shift
+srv          load:   --cors-origins
+srv          load:   localhost
+srv          load:   --host
+srv          load:   127.0.0.1
+srv          load:   --image-max-tokens
+srv          load:   256
+srv          load:   --jinja
+srv          load:   --log-colors
+srv          load:   off
+srv          load:   --no-log-prefix
+srv          load:   --no-log-timestamps
+srv          load:   --metrics
+srv          load:   --min-p
+srv          load:   0
+srv          load:   --offline
+srv          load:   --port
+srv          load:   58769
+srv          load:   --presence-penalty
+srv          load:   0
+srv          load:   --reasoning-format
+srv          load:   deepseek
+srv          load:   --repeat-penalty
+srv          load:   1
+srv          load:   --cache-type-k-draft
+srv          load:   q8_0
+srv          load:   --cache-type-v-draft
+srv          load:   q8_0
+srv          load:   --temperature
+srv          load:   1
+srv          load:   --top-k
+srv          load:   0
+srv          load:   --top-p
+srv          load:   1
+srv          load:   --no-webui
+srv          load:   --alias
+srv          load:   inkling-2-mini-ud-iq3-xxs
+srv          load:   --batch-size
+srv          load:   512
+srv          load:   --backend-sampling
+srv          load:   --ctx-size
+srv          load:   131072
+srv          load:   --cache-ram
+srv          load:   0
+srv          load:   --cache-type-k
+srv          load:   q8_0
+srv          load:   --cache-type-v
+srv          load:   q8_0
+srv          load:   --swa-checkpoints
+srv          load:   1
+srv          load:   --flash-attn
+srv          load:   on
+srv          load:   --fit
+srv          load:   off
+srv          load:   --load-mode
+srv          load:   dio
+srv          load:   --log-verbosity
+srv          load:   4
+srv          load:   --model
+srv          load:   C:\src\owl-2531-proof\hf-hub\models--unsloth--Inkling-2-Mini-GGUF\snapshots\8078d149286eec7193795413b9e0643da6d11fa1\Inkling-2-Mini-UD-IQ3_XXS.gguf
+srv          load:   --main-gpu
+srv          load:   0
+srv          load:   --mmproj
+srv          load:   C:\src\owl-2531-proof\hf-hub\models--ggml-org--Inkling-2-Mini-GGUF\snapshots\0bdc580634ceac4c4d921f452777bf44228de9af\mmproj-Inkling-2-Mini-Q8_0.gguf
+srv          load:   --n-predict
+srv          load:   8192
+srv          load:   --n-gpu-layers
+srv          load:   all
+srv          load:   --parallel
+srv          load:   1
+srv          load:   --split-mode
+srv          load:   none
+srv          load:   --ubatch-size
+srv          load:   256
+srv  proxy_reques: proxying request to model inkling-2-mini-ud-iq3-xxs on port 58769

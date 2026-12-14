@@ -1,0 +1,55 @@
+﻿{
+  "schemaVersion": 5,
+  "engine": "llama-server",
+  "engineVersion": "b13075",
+  "architecture": "arm64",
+  "runtimeId": "b13075-cuda13.5-arm64",
+  "modelCatalogId": "inkling-2-mini-ud-iq3-xxs",
+  "selectedGpuId": "GPU-<uuid>",
+  "executablePath": "engines\\llama-server\\b13075\\win-arm64\\llama-server.exe",
+  "runtimeAssets": [
+    {
+      "fileName": "llama-b13075-bin-win-cuda-13.5-arm64.zip",
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/releases/download/b13075/llama-b13075-bin-win-cuda-13.5-arm64.zip",
+      "sizeBytes": 222445442,
+      "sha256": "ea81b2be0c7b6be645c450c0d445c99acb604281fa36af575f4fba4c25a686ca"
+    },
+    {
+      "fileName": "cudart-llama-bin-win-cuda-13.5-arm64.zip",
+      "sourceUrl": "https://github.com/ggml-org/llama.cpp/releases/download/b13075/cudart-llama-bin-win-cuda-13.5-arm64.zip",
+      "sizeBytes": 278821062,
+      "sha256": "f89e7b2457f627d052dd99f42205ddfd01964454809754cdc649cffc74320dca"
+    }
+  ],
+  "modelPath": "models\\unsloth\\Inkling-2-Mini-GGUF\\8078d149286eec7193795413b9e0643da6d11fa1\\Inkling-2-Mini-UD-IQ3_XXS.gguf",
+  "modelCacheRoot": "C:\\src\\owl-2531-proof\\hf-hub",
+  "cachedModelPath": "C:\\src\\owl-2531-proof\\hf-hub\\models--unsloth--Inkling-2-Mini-GGUF\\snapshots\\8078d149286eec7193795413b9e0643da6d11fa1\\Inkling-2-Mini-UD-IQ3_XXS.gguf",
+  "modelId": "unsloth/Inkling-2-Mini-GGUF@8078d149286eec7193795413b9e0643da6d11fa1",
+  "modelAlias": "inkling-2-mini-ud-iq3-xxs",
+  "modelAsset": {
+    "fileName": "Inkling-2-Mini-UD-IQ3_XXS.gguf",
+    "sourceUrl": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/resolve/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-IQ3_XXS.gguf?download=true",
+    "sizeBytes": 11663310784,
+    "sha256": "fd9ccedae17c1bb89744612fbb46730b5275f2a342133d0419776bd1ae311657"
+  },
+  "additionalModelAssets": [
+    {
+      "fileName": "mmproj-Inkling-2-Mini-Q8_0.gguf",
+      "sourceUrl": "https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF/resolve/0bdc580634ceac4c4d921f452777bf44228de9af/mmproj-Inkling-2-Mini-Q8_0.gguf?download=true",
+      "sizeBytes": 345910944,
+      "sha256": "233287272ec5ac39b4168677aba54a4c024f202410f5629fac1830e1059f8abb"
+    }
+  ],
+  "additionalModelPaths": [
+    "C:\\src\\owl-2531-proof\\hf-hub\\models--ggml-org--Inkling-2-Mini-GGUF\\snapshots\\0bdc580634ceac4c4d921f452777bf44228de9af\\mmproj-Inkling-2-Mini-Q8_0.gguf"
+  ],
+  "requestedPort": 0,
+  "endpoint": "http://127.0.0.1:58744/v1",
+  "gatewayFallbackModel": null,
+  "contextLength": 131072,
+  "keyCachePrecision": "q8_0",
+  "valueCachePrecision": "q8_0",
+  "draftKeyCachePrecision": "q8_0",
+  "draftValueCachePrecision": "q8_0",
+  "installedAtUtc": "2026-12-14T07:26:13.8456045+00:00"
+}
