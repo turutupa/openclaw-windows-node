@@ -1,0 +1,22 @@
+mode: rerun
+build: v18.12.0
+fixture hardware: x64-16gib+24gib, X64, NVIDIA GeForce RTX 5080 16 GiB (GPU-discrete) + NVIDIA GeForce RTX 4090 24 GiB (GPU-added), disk free 500 GiB
+--config: headless-config.json
+  {
+    "headless": true,
+    "localAi": {
+      "enabled": true
+    }
+  }
+installed receipt before: model=inkling-2-mini-ud-iq3-xxs context=65536 runtime=b13075-cuda13.5-x64 arch=x64 gpu=GPU-discrete schema=5 sha256=6533b7cdd999d54c
+steps:
+  Success        Checking Local AI compatibility
+  Success        Checking for an existing Local AI installation
+  Skipped        Installing llama-server
+  Skipped        Downloading Local AI model from Hugging Face
+  Skipped        Recording Local AI installation
+pipeline: Success
+selected: model=inkling-2-mini-ud-iq3-xxs (Inkling 2 Mini (UD-IQ3_XXS)) profile=ctx-65536-q8_0 context=65536 runtime=b13075-cuda13.5-x64 origin=Explicit gpu=GPU-discrete
+reused receipt: inkling-2-mini-ud-iq3-xxs
+runtime downloads requested: 0, model downloads requested: 0, removals: 0
+receipt after: sha256=6533b7cdd999d54c (unchanged)

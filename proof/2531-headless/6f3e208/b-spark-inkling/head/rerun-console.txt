@@ -1,0 +1,22 @@
+mode: rerun
+build: v18.12.0
+fixture hardware: spark-32gb, Arm64, NVIDIA RTX Spark N1X 30 GiB (GPU-spark), disk free 20 GiB (shared volume)
+--config: headless-config.json
+  {
+    "headless": true,
+    "localAi": {
+      "enabled": true
+    }
+  }
+installed receipt before: model=inkling-2-mini-ud-iq3-xxs context=131072 runtime=b13075-cuda13.5-arm64 arch=arm64 gpu=GPU-spark schema=5 sha256=ceb2e82b9088aa4c
+steps:
+  Success        Checking Local AI compatibility
+  Success        Checking for an existing Local AI installation
+  Skipped        Installing llama-server
+  Skipped        Downloading Local AI model from Hugging Face
+  Skipped        Recording Local AI installation
+pipeline: Success
+selected: model=inkling-2-mini-ud-iq3-xxs (Inkling 2 Mini (UD-IQ3_XXS)) profile=ctx-131072-q8_0 context=131072 runtime=b13075-cuda13.5-arm64 origin=Explicit gpu=GPU-spark
+reused receipt: inkling-2-mini-ud-iq3-xxs
+runtime downloads requested: 0, model downloads requested: 0, removals: 0
+receipt after: sha256=ceb2e82b9088aa4c (unchanged)
