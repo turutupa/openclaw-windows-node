@@ -1,0 +1,22 @@
+mode: rerun
+build: v18.12.0
+fixture hardware: x64-16gib, X64, NVIDIA GeForce RTX 5080 16 GiB, disk free 500 GiB
+--config: headless-config.json
+  {
+    "headless": true,
+    "localAi": {
+      "enabled": true
+    }
+  }
+installed receipt before: model=bonsai-2-27b-ptq1-0 context=8192 runtime=prism-b10772-cuda13-x64 arch=x64 gpu=GPU-discrete schema=4 sha256=60a21cbd1fefa1f6
+steps:
+  Success        Checking Local AI compatibility
+  Success        Checking for an existing Local AI installation
+  Skipped        Installing llama-server
+  Skipped        Downloading Local AI model from Hugging Face
+  Skipped        Recording Local AI installation
+pipeline: Success
+selected: model=bonsai-2-27b-ptq1-0 (Bonsai 2 27B (PTQ1_0, experimental)) profile=ctx-8192-f16 context=8192 runtime=prism-b10772-cuda13-x64 origin=Explicit gpu=GPU-discrete
+reused receipt: bonsai-2-27b-ptq1-0
+runtime downloads requested: 0, model downloads requested: 0, removals: 0
+receipt after: sha256=60a21cbd1fefa1f6 (unchanged)

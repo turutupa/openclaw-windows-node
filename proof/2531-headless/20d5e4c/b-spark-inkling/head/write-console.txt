@@ -1,0 +1,6 @@
+mode: write
+build: v18.12.0
+fixture hardware: spark-32gb, Arm64, NVIDIA RTX Spark N1X 30 GiB, disk free 500 GiB
+automatic pick (no SelectedModelId): Success: Selected Inkling 2 Mini (UD-IQ3_XXS) for NVIDIA RTX Spark N1X.
+  model=inkling-2-mini-ud-iq3-xxs profile=ctx-131072-q8_0 runtime=b13075-cuda13.5-arm64 gpu=GPU-spark
+receipt written by this build: LocalAI\state.json schema=5 sha256=fa058b73eac57381

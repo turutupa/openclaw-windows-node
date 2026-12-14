@@ -1,0 +1,6 @@
+mode: write
+build: v18.12.0
+fixture hardware: x64-16gib, X64, NVIDIA GeForce RTX 5080 16 GiB, disk free 500 GiB
+automatic pick (no SelectedModelId): Success: Selected Inkling 2 Mini (UD-IQ3_XXS) for NVIDIA GeForce RTX 5080.
+  model=inkling-2-mini-ud-iq3-xxs profile=ctx-65536-q8_0 runtime=b13075-cuda13.5-x64 gpu=GPU-discrete
+receipt written by this build: LocalAI\state.json schema=5 sha256=9cd566e684bc4d86
