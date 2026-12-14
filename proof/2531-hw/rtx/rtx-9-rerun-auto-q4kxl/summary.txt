@@ -1,0 +1,24 @@
+﻿label=rtx-9-rerun-auto-q4kxl exe=C:\src\owl-2531-proof\pub-8dcfe73-dev\OpenClaw.Tray.WinUI.exe
+config: bundled default-config.json, LocalAi.Enabled=true, LocalAi.SelectedModelId=null
+  cfg> "LocalAi": {
+  cfg> "Enabled": true,
+  cfg> "SelectedModelId": null,
+  cfg> "Port": 0,
+  cfg> "WslMirroredNetworkingConsent": false,
+  cfg> "HealthTimeoutSeconds": 90,
+  cfg> "AcquisitionTimeoutSeconds": 7200,
+  cfg> "InferenceTimeoutSeconds": 600
+  cfg> }
+flags: --force-setup --replace-existing
+C: free GiB before: 126.3
+receipt before: ABCAE11E224CBEB82FE4D237F8E3CF4B2225EE2B745A486E2D7A5DDB3A00975C 2026-12-14T07:49:09.8973281Z
+hf-hub before: 7 files, 66463361024 bytes
+start 2026-12-13T23:51:47-08:00
+end 2026-12-13T23:55:24-08:00 exit=0 elapsed=3.6 min
+receipt after: CC43683DDE124A253864B988039638FB4DB60335E4FB6D081614B59E38CD781D 2026-12-14T07:52:58.6449950Z
+receipt unchanged (sha256 and mtime): False
+hf-hub after: 7 files, 66463361024 bytes (delta 0), newest 2026-12-14T07:48:55.0092648Z (before 2026-12-14T07:48:55.0092648Z)
+engines after: 45 files, delta bytes 0, newest 2026-12-14T07:44:42.3327936Z (before 2026-12-14T07:44:42.3327936Z)
+archive cache after: delta bytes 0
+NIC received during run: 0.80 GiB (machine-wide)
+llama-server processes now: 

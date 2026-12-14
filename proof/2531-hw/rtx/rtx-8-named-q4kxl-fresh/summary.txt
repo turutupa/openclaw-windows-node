@@ -1,0 +1,23 @@
+﻿label=rtx-8-named-q4kxl-fresh exe=C:\src\owl-2531-proof\pub-8dcfe73-dev\OpenClaw.Tray.WinUI.exe
+config: bundled default-config.json, LocalAi.Enabled=true, LocalAi.SelectedModelId=inkling-2-mini-ud-q4-k-xl
+  cfg> "LocalAi": {
+  cfg> "Enabled": true,
+  cfg> "SelectedModelId": "inkling-2-mini-ud-q4-k-xl",
+  cfg> "Port": 0,
+  cfg> "WslMirroredNetworkingConsent": false,
+  cfg> "HealthTimeoutSeconds": 90,
+  cfg> "AcquisitionTimeoutSeconds": 7200,
+  cfg> "InferenceTimeoutSeconds": 600
+  cfg> }
+flags: 
+C: free GiB before: 163.6
+receipt before: none
+hf-hub before: 5 files, 48191794528 bytes
+start 2026-12-13T23:44:32-08:00
+end 2026-12-13T23:51:40-08:00 exit=0 elapsed=7.1 min
+receipt after: ABCAE11E224CBEB82FE4D237F8E3CF4B2225EE2B745A486E2D7A5DDB3A00975C 2026-12-14T07:49:09.8973281Z
+hf-hub after: 7 files, 66463361024 bytes (delta 18271566496), newest 2026-12-14T07:48:55.0092648Z (before 2026-12-14T07:26:13.4286059Z)
+engines after: 45 files, delta bytes 635404557, newest 2026-12-14T07:44:42.3327936Z (before )
+archive cache after: delta bytes 501266931
+NIC received during run: 18.80 GiB (machine-wide)
+llama-server processes now: 

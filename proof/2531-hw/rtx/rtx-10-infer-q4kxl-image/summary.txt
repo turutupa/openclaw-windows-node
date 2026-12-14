@@ -1,0 +1,20 @@
+﻿receipt model=inkling-2-mini-ud-q4-k-xl context=131072 runtime=b13075-cuda13.5-arm64 arch=arm64 port=64389
+receipt sha256 before: CC43683DDE124A253864B988039638FB4DB60335E4FB6D081614B59E38CD781D
+preset exists: True
+router not running after setup exited; starting the receipt's llama-server with the product's router argv
+router health: True (pid 41692)
+GET /v1/models: inkling-2-mini-ud-q4-k-xl
+POST /v1/chat/completions model=inkling-2-mini-ud-q4-k-xl prompt='Reply with exactly one word: ready' max_tokens=256 temperature=0
+HTTP 200 in 7.7 s (includes first-request model load)
+response.model: inkling-2-mini-ud-q4-k-xl  finish_reason: stop
+content: ready
+reasoning_content: 193 chars
+usage: prompt=22 completion=53
+timings: prompt 20.2 tok/s, generation 24.9 tok/s
+POST /v1/chat/completions (image) model=inkling-2-mini-ud-q4-k-xl image=image-request.png (256x256 PNG, red background, white 7) prompt='What is the background color of this image, and which digit is shown? Answer as: color, digit'
+HTTP 200 in 1.9 s; finish_reason: stop
+content: red, 7
+usage: prompt=88 completion=71
+nvidia-smi after request: NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU), 21055 MiB, 31232 MiB, 621.47 | NVIDIA NPU, [N/A], [N/A], 621.47
+receipt sha256 after: CC43683DDE124A253864B988039638FB4DB60335E4FB6D081614B59E38CD781D
+stopped the router started by this proof (pid 41692)
