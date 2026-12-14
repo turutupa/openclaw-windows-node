@@ -1,0 +1,89 @@
+OpenClaw Setup: running SetupEngine (headless)
+  Arguments:  --headless --rollback-on-failure --data-dir C:\src\owl-2531-dell\run-v2026.12.8\roaming --local-data-dir C:\src\owl-2531-dell\run-v2026.12.8\localappdata\OpenClawTray --distro-name OpenClawGateway --gateway-port 18789 --preserve-existing --config C:\src\owl-2531-dell\run-v2026.12.8\setup-config.json
+
+OpenClaw Setup Engine v2026.12.8
+ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
+Loading config from: C:\src\owl-2531-dell\run-v2026.12.8\setup-config.json
+Log file: C:\src\owl-2531-dell\run-v2026.12.8\roaming\Logs\Setup\setup-engine-20261214-063136.jsonl
+Distro: OpenClawGateway
+Gateway: ws://127.0.0.1:18789
+Gateway release: npm latest (protocol v4)
+Mode: SETUP
+
+[06:31:36.278] [Info] Setup engine starting
+[06:31:36.308] [Info] Pipeline starting with 34 steps
+[06:31:36.313] [Info] step.started: Validate WSL distro install path
+   Validate WSL distro install path
+[06:31:36.320] [Info] step.completed: validate-distro-path  Success
+  û Validate WSL distro install path (0.0s)
+[06:31:36.327] [Info] step.started: Verify Windows OS
+   Verify Windows OS
+[06:31:36.330] [Info] OS: Windows 10.0.26200.0 (64-bit)
+[06:31:36.331] [Info] step.completed: preflight-os  Success
+  û Verify Windows OS (0.0s)
+[06:31:36.334] [Info] step.started: Checking Local AI compatibility
+   Checking Local AI compatibility
+[06:31:36.682] [Info] Selected qualified Local AI plan
+[06:31:36.684] [Info] step.completed: preflight-local-ai-hardware  Success
+  û Checking Local AI compatibility (0.3s)
+[06:31:36.687] [Info] step.started: Inspect WSL compatibility
+   Inspect WSL compatibility
+[06:31:36.689] [Debug] cmd.start: C:\Windows\System32\wsl.exe --version
+[06:31:36.808] [Debug] cmd.exit: direct child exit observed
+[06:31:36.814] [Debug] cmd.done: C:\Windows\System32\wsl.exe exit=0 (120ms)
+[06:31:36.819] [Info] WSL version output: WSL version: <ip> Kernel version: <ip>-1 WSLg version: 1.0.79 MSRDC version: 1.2.7391 Direct3D version: 1.611.1-81528511 DXCore version: 10.0.26100.1-240331-1435.ge-release Windows version: 10.0.26200.9911
+[06:31:36.819] [Info] WSL direct named install is supported (version <ip>)
+[06:31:36.820] [Debug] cmd.start: C:\Windows\System32\wsl.exe --status
+[06:31:36.932] [Debug] cmd.exit: direct child exit observed
+[06:31:36.936] [Debug] cmd.done: C:\Windows\System32\wsl.exe exit=0 (113ms)
+[06:31:36.941] [Info] step.completed: preflight-wsl  Success
+  û Inspect WSL compatibility (0.3s)
+[06:31:36.943] [Info] Skipping step: Check Windows Tailscale
+  ? Check Windows Tailscale
+[06:31:36.944] [Info] step.started: Prepare WSL platform
+   Prepare WSL platform
+[06:31:36.946] [Info] step.completed: ensure-wsl-platform  Success
+  û Prepare WSL platform (0.0s)
+[06:31:36.948] [Info] step.started: Checking for an existing Local AI installation
+   Checking for an existing Local AI installation
+[06:31:36.954] [Info] step.completed: reconcile-local-ai-installation  Skipped
+  ? Checking for an existing Local AI installation (0.0s)
+[06:31:36.956] [Info] step.started: Installing llama-server
+   Installing llama-server
+[06:31:53.128] [Info] step.completed: acquire-local-ai-runtime  Success
+  û Installing llama-server (16.2s)
+[06:31:53.134] [Info] step.started: Downloading Local AI model from Hugging Face
+   Downloading Local AI model from Hugging Face
+[06:33:31.118] [Info] step.completed: acquire-local-ai-model  Success
+  û Downloading Local AI model from Hugging Face (98.0s)
+[06:33:31.127] [Info] step.started: Recording Local AI installation
+   Recording Local AI installation
+[06:33:31.229] [Info] step.completed: persist-local-ai-manifest  Success
+  û Recording Local AI installation (0.1s)
+[06:33:31.233] [Info] step.started: Starting llama-server router
+   Starting llama-server router
+[06:33:46.579] [Info] step.completed: start-local-ai-runtime  Success
+  û Starting llama-server router (15.3s)
+[06:33:46.583] [Info] step.started: Configuring Local AI access from WSL
+   Configuring Local AI access from WSL
+[06:33:46.591] [Info] step.completed: configure-local-ai-wsl-networking  FailedTerminal
+  ? Configuring Local AI access from WSL (0.0s)
+[06:33:46.594] [Error] SetupPipeline: Step 'configure-local-ai-wsl-networking' failed: Local AI requires WSL mirrored networking. Consent is required because applying it stops all running WSL distributions once; no distributions are deleted.
+[06:33:46.596] [Warn] Attempting cleanup for failed step: Configuring Local AI access from WSL
+[06:33:46.604] [Warn] Rolling back 10 completed steps
+[06:33:46.605] [Info] Rolling back: Starting llama-server router
+[06:33:46.746] [Info] Rolling back: Recording Local AI installation
+[06:33:46.752] [Info] Rolling back: Downloading Local AI model from Hugging Face
+[06:33:46.785] [Info] Rolling back: Installing llama-server
+[06:33:47.044] [Info] Rolling back: Checking for an existing Local AI installation
+[06:33:47.047] [Info] Rolling back: Prepare WSL platform
+[06:33:47.049] [Info] Rolling back: Inspect WSL compatibility
+[06:33:47.050] [Info] Rolling back: Checking Local AI compatibility
+[06:33:47.051] [Info] Rolling back: Verify Windows OS
+[06:33:47.052] [Info] Rolling back: Validate WSL distro install path
+
+ÍÍÍ SETUP FAILED ÍÍÍ
+  Local AI requires WSL mirrored networking. Consent is required because applying it stops all running WSL distributions once; no distributions are deleted.
+
+Log: C:\src\owl-2531-dell\run-v2026.12.8\roaming\Logs\Setup\setup-engine-20261214-063136.jsonl
+Journal: C:\src\owl-2531-dell\run-v2026.12.8\roaming\Logs\Setup\setup-engine-20261214-063136.journal.jsonl

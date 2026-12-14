@@ -1,0 +1,37 @@
+﻿{
+    "choices":  [
+                    {
+                        "finish_reason":  "stop",
+                        "index":  0,
+                        "message":  {
+                                        "role":  "assistant",
+                                        "content":  "ready",
+                                        "reasoning_content":  "We need to respond to user: \"Reply with exactly one word: ready\". Need final exactly one word: ready. Ensure no extra.\n"
+                                    }
+                    }
+                ],
+    "created":  1797230504,
+    "model":  "bonsai-2-27b-ptq1-0",
+    "system_fingerprint":  "b10772-e8fd209c9",
+    "object":  "chat.completion",
+    "usage":  {
+                  "completion_tokens":  33,
+                  "prompt_tokens":  59,
+                  "total_tokens":  92,
+                  "prompt_tokens_details":  {
+                                                "cached_tokens":  0
+                                            }
+              },
+    "id":  "chatcmpl-SBWkpGV6s8dWYlaPzfDrjCVQFaj971yD",
+    "timings":  {
+                    "cache_n":  0,
+                    "prompt_n":  59,
+                    "prompt_ms":  1211.304,
+                    "prompt_per_token_ms":  20.530576271186444,
+                    "prompt_per_second":  48.70783882493577,
+                    "predicted_n":  33,
+                    "predicted_ms":  6972.998,
+                    "predicted_per_token_ms":  217.9061875,
+                    "predicted_per_second":  4.589130815755289
+                }
+}

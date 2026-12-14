@@ -1,0 +1,172 @@
+﻿{
+  // â”€â”€â”€ Core Setup â”€â”€â”€
+  // WSL distro name to create (use distinct name to avoid conflicts)
+  "DistroName": "OpenClawGateway",
+  // Gateway WebSocket port (tray connects here)
+  "GatewayPort": 18789,
+  // Ubuntu release to install as a fresh app-owned WSL gateway distro
+  "BaseDistro": "Ubuntu-24.04",
+  // Run without UI prompts
+  "Headless": true,
+  // Auto-approve all pairing requests during setup
+  "AutoApprovePairing": true,
+  // Clean app-owned or explicitly confirmed distro data before starting
+  "CleanBeforeRun": true,
+  // Skip Windows permission elevation checks
+  "SkipPermissions": false,
+  // Run the gateway wizard. Missing required answers produce a template next to the setup log.
+  "SkipWizard": false,
+  // Answers for the gateway wizard when SkipWizard is false. Keys use stable
+  // normalized step titles/messages; select values must match gateway option values.
+  // Companion-managed choices use policy defaults. Conflicting explicit answers fail setup.
+  "WizardAnswers": {
+    "openclaw-setup": "true",
+    "security-disclaimer": "true",
+    "i-understand-this-is-personal-by-default-and-shared-multi-user-use-requires-lock-down-continue": "true",
+    "existing-config-detected": "true",
+    "config-handling": "keep",
+    "quickstart": "true",
+    "model-auth-provider": "skip",
+    "default-model": "__keep__",
+    "select-channel-quickstart": "__skip__",
+    "configure-skills-now-recommended": "false"
+  },
+  // Log verbosity: "trace", "debug", "info", "warn", "error"
+  "LogLevel": "trace",
+  // Override log file path (null = %APPDATA%\OpenClawTray\Logs\Setup\)
+  "LogPath": null,
+  // Override gateway WebSocket URL (null = ws://127.0.0.1:{GatewayPort})
+  "GatewayUrl": null,
+  // Optional tailnet-only HTTPS/WSS endpoint for the generated WSL gateway.
+  "Tailscale": {
+    "Enabled": false,
+    // Opt in only when tailnet identity and ACLs should participate in gateway authentication.
+    "TrustTailscaleAuth": false,
+    "AuthMode": "Browser",
+    "Hostname": null,
+    "AuthTimeoutSeconds": 300,
+    "ServeApprovalTimeoutSeconds": 300
+  },
+  // Pre-shared bootstrap token (null = auto-mint during setup)
+  "BootstrapToken": null,
+  // Rollback completed steps on failure (transactional undo)
+  "RollbackOnFailure": false,
+
+  // â”€â”€â”€ WSL Instance Configuration â”€â”€â”€
+  // Controls wsl.conf and distro user setup
+  "Wsl": {
+    // Linux user created in distro (owns all openclaw dirs)
+    "User": "openclaw",
+    // Enable systemd (required for gateway service)
+    "Systemd": true,
+    // Allow WSL-Windows interop (false = isolated sandbox)
+    "Interop": false,
+    // Append Windows PATH into WSL (false = clean Linux PATH)
+    "AppendWindowsPath": false,
+    // Auto-mount Windows drives into /mnt/
+    "Automount": false,
+    // Mount entries from /etc/fstab
+    "MountFsTab": false,
+    // Sync timezone from Windows host
+    "UseWindowsTimezone": true,
+    // WSL memory limit (null = WSL default, e.g. "4GB")
+    "Memory": null,
+    // WSL swap limit (null = WSL default, e.g. "2GB")
+    "Swap": null
+  },
+
+  // â”€â”€â”€ Gateway Configuration â”€â”€â”€
+  // Controls how the openclaw gateway is configured inside WSL
+  "Gateway": {
+    // Network bind: "loopback" (127.0.0.1, secure default), "lan" (0.0.0.0, opt-in for LAN access)
+    "Bind": "loopback",
+    // Override CLI install script URL (null = official https://openclaw.ai/install-cli.sh).
+    // The official installer defaults to npm latest. A custom URL requires an exact Version.
+    "InstallUrl": null,
+    // Optional upstream selector. null uses latest; tags such as extended-stable or beta
+    // and exact package versions such as 2026.9.1 are also supported.
+    "Version": null,
+    // Optional exact stable version offered after a typed compatibility failure.
+    "FallbackVersion": null,
+    // Seconds to wait for gateway health endpoint before failing
+    "HealthTimeoutSeconds": 90,
+    // Config reload strategy: "off" or "hybrid"
+    "ReloadMode": "hybrid",
+    // Auth mode: "token" (shared secret)
+    "AuthMode": "token",
+    // Additional gateway config key/value pairs (applied via `openclaw config set`)
+    "ExtraConfig": null
+  },
+
+  // Native Windows llama-server and immutable Hugging Face model acquisition.
+  "LocalAi": {
+    "Enabled": true,
+    // null selects the qualified default. Alternatives are chosen explicitly in onboarding.
+    "SelectedModelId": null,
+    // 0 allocates one free IPv4 loopback port and persists it for later restarts.
+    "Port": 0,
+    // The setup UI sets this only after explaining that applying mirrored mode stops running WSL distros once.
+    "WslMirroredNetworkingConsent": false,
+    // The first router start after an install pays a Windows Defender scan of the
+    // freshly extracted ~700 MB CUDA runtime (measured 26.0 s cold, 0.17 s once cached).
+    "HealthTimeoutSeconds": 90,
+    "AcquisitionTimeoutSeconds": 7200,
+    // Includes first-request model load and a short verification completion.
+    "InferenceTimeoutSeconds": 600
+  },
+
+  // â”€â”€â”€ Node Capabilities â”€â”€â”€
+  // Which capabilities to advertise to the gateway during node pairing.
+  // The tray handles actual command execution; setup just registers the declarations.
+  "Capabilities": {
+    "System": true,
+    "Canvas": true,
+    "Screen": true,
+    "Camera": true,
+    "Location": true,
+    "Browser": true,
+    // Device (info/status) is always-on
+    "Device": true,
+    // Text-to-speech commands
+    "Tts": true,
+    // Speech-to-text commands
+    "Stt": true
+  },
+
+  // â”€â”€â”€ Tray Settings â”€â”€â”€
+  // Written to %APPDATA%\OpenClawTray\settings.json after setup.
+  // Merged with existing settings (preserves user prefs, overwrites these keys).
+  "Settings": {
+    // Master switch: tray starts node mode on launch
+    "EnableNodeMode": true,
+    // Start tray on Windows login
+    "AutoStart": false,
+    // Per-capability toggles (must match Capabilities above for consistency)
+    "NodeSystemRunEnabled": true,
+    "NodeCanvasEnabled": true,
+    "NodeScreenEnabled": true,
+    "NodeCameraEnabled": true,
+    "NodeLocationEnabled": true,
+    "NodeBrowserProxyEnabled": true,
+    "NodeTtsEnabled": true,
+    "NodeSttEnabled": true
+  },
+
+  // â”€â”€â”€ Pairing Configuration â”€â”€â”€
+  // Controls timeouts for device pairing
+  "Pairing": {
+    // Max seconds to wait for pairing handshake
+    "TimeoutSeconds": 60
+  },
+
+  // â”€â”€â”€ Windows Node Context Injection â”€â”€â”€
+  // Inject setup-owned guidance into the final OpenClaw runtime workspace AGENTS.md.
+  "WindowsNodeContext": {
+    "Enabled": true,
+    // Optional WSL workspace path override; null = let the installed gateway CLI's baseline setup use its configured/default workspace.
+    "WorkspacePath": null,
+    // Seconds allowed for OpenClaw workspace seeding and AGENTS.md context injection.
+    "TimeoutSeconds": 180
+  }
+}
+
