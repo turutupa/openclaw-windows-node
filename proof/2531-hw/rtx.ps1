@@ -248,8 +248,9 @@ switch ($Mode) {
     }
 
     'infer' {
-        $rootName, $inferLabel = $Arg.Split(',')
+        $rootName, $inferLabel, $inferExtra = $Arg.Split(',')
         if (-not $inferLabel) { $inferLabel = "infer-$rootName" }
+        $withImage = $inferExtra -eq 'image'
         $runRoot = Join-Path $Root $rootName
         $localData = (Get-ChildItem (Join-Path $runRoot 'localappdata') -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'LocalAI\state.json') } | Select-Object -First 1).FullName
         $out = Join-Path $Root "out\$inferLabel"
@@ -312,6 +313,41 @@ switch ($Mode) {
             $resp | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out 'response.json') -Encoding UTF8
         } catch {
             Write-Both $sum "inference failed: $($_.Exception.Message)"
+        }
+        if ($withImage) {
+            try {
+                # A generated 256x256 PNG: red background, white digit 7. Exercises the recipe's vision projector.
+                Add-Type -AssemblyName System.Drawing
+                $bmp = New-Object System.Drawing.Bitmap 256, 256
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.Clear([System.Drawing.Color]::FromArgb(220, 20, 20))
+                $font = New-Object System.Drawing.Font('Arial', 150, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+                $fmt = New-Object System.Drawing.StringFormat
+                $fmt.Alignment = 'Center'; $fmt.LineAlignment = 'Center'
+                $g.DrawString('7', $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, 0, 256, 256), $fmt)
+                $g.Dispose()
+                $png = Join-Path $out 'image-request.png'
+                $bmp.Save($png, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+                $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($png))
+                $prompt = 'What is the background color of this image, and which digit is shown? Answer as: color, digit'
+                $ibody = @{
+                    model = $ids[0]
+                    messages = @(@{ role = 'user'; content = @(
+                        @{ type = 'text'; text = $prompt },
+                        @{ type = 'image_url'; image_url = @{ url = "data:image/png;base64,$b64" } }) })
+                    max_tokens = 512
+                    temperature = 0
+                } | ConvertTo-Json -Depth 8
+                Write-Both $sum "POST /v1/chat/completions (image) model=$($ids[0]) image=image-request.png (256x256 PNG, red background, white 7) prompt='$prompt'"
+                $t0 = Get-Date
+                $iresp = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:$port/v1/chat/completions" -ContentType 'application/json' -Body $ibody -TimeoutSec 600
+                Write-Both $sum "HTTP 200 in $('{0:N1}' -f ((Get-Date) - $t0).TotalSeconds) s; finish_reason: $($iresp.choices[0].finish_reason)"
+                Write-Both $sum "content: $($iresp.choices[0].message.content)"
+                Write-Both $sum "usage: prompt=$($iresp.usage.prompt_tokens) completion=$($iresp.usage.completion_tokens)"
+                $iresp | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out 'response-image.json') -Encoding UTF8
+            } catch {
+                Write-Both $sum "image request failed: $($_.Exception.Message)"
+            }
         }
         Write-Both $sum "nvidia-smi after request: $((& nvidia-smi --query-gpu=name,memory.used,memory.total,driver_version --format=csv,noheader 2>&1) -join ' | ')"
         Write-Both $sum "receipt sha256 after: $((Get-FileHash $receiptPath -Algorithm SHA256).Hash)"
