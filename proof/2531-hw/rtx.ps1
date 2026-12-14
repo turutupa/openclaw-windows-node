@@ -96,6 +96,13 @@ switch ($Mode) {
     'build' {
         New-Item -ItemType Directory -Force (Join-Path $Root 'out') | Out-Null
         $repo = Join-Path $Root 'repo'
+        Section "stale build processes from this proof $(Stamp)"
+        # Only processes whose command line points into this proof's own folder (a cancelled earlier build).
+        Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like "*$Root\repo*" -and $_.Name -notmatch 'powershell' } |
+            ForEach-Object { "stopping $($_.Name) $($_.ProcessId)"; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        Get-Process -Name 'Microsoft.UI.Xaml.Markup.Compiler', 'XamlCompiler' -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -like "*$Root*" -or ((Get-CimInstance Win32_Process -Filter "ProcessId=$($_.Id)").CommandLine -like "*$Root*") } |
+            ForEach-Object { "stopping $($_.ProcessName) $($_.Id)"; Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
         Section "clone/fetch $(Stamp)"
         if (-not (Test-Path (Join-Path $repo '.git'))) {
             & git clone --quiet https://github.com/openclaw/openclaw-windows-node $repo 2>&1
