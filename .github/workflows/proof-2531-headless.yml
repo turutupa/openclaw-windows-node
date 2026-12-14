@@ -1,0 +1,160 @@
+name: Proof 2531 headless rerun
+
+# Proof branch only, never part of the PR. On a GitHub-hosted windows-latest runner it builds the
+# setup engine tests at three commits and drives the real Local AI setup steps (headless --config,
+# no SelectedModelId) against fixture hardware, because the runner has no NVIDIA GPU:
+#   head    = PR head (the fix)
+#   old     = 20d5e4c3 (previous PR head, for contrast)
+#   release = v2026.12.8 (writes the Bonsai receipt an existing user has)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [proof/2531-6f3e208]
+    paths: [.github/workflows/proof-2531-headless.yml]
+
+permissions:
+  contents: read
+
+env:
+  HEAD_SHA: 6f3e208c00265b76b21f1b02b4eb6b281aab54c5
+  OLD_SHA: 20d5e4c30887c6db9c5075e8133e44522f91d97b
+  RELEASE_TAG: v2026.12.8
+
+jobs:
+  proof:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: proofsrc
+        persist-credentials: false
+
+    - uses: actions/checkout@v4
+      with:
+        path: head
+        ref: ${{ env.HEAD_SHA }}
+        fetch-depth: 0
+        persist-credentials: false
+
+    - uses: actions/checkout@v4
+      with:
+        path: old
+        ref: ${{ env.OLD_SHA }}
+        fetch-depth: 0
+        persist-credentials: false
+
+    - uses: actions/checkout@v4
+      with:
+        repository: openclaw/openclaw-windows-node
+        path: release
+        ref: ${{ env.RELEASE_TAG }}
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Setup .NET per global.json
+      uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: head/global.json
+
+    - name: Build the setup engine tests at each commit
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        foreach ($tree in 'release', 'old', 'head') {
+          Push-Location (Join-Path $env:GITHUB_WORKSPACE $tree)
+          try {
+            "== $tree at $((git rev-parse HEAD).Trim())"
+            ./scripts/Initialize-GitVersionCheckout.ps1
+            Copy-Item (Join-Path $env:GITHUB_WORKSPACE 'proofsrc/proof/2531-headless/Proof2531HeadlessRerun.cs') tests/OpenClaw.SetupEngine.Tests/
+            if (Test-Path ./scripts/Initialize-ReactorPackages.ps1) { ./scripts/Initialize-ReactorPackages.ps1 }
+            dotnet restore tests/OpenClaw.SetupEngine.Tests -r win-x64
+            if ($LASTEXITCODE -ne 0) { throw "restore failed in $tree" }
+            dotnet build tests/OpenClaw.SetupEngine.Tests -c Debug -r win-x64 --no-restore
+            if ($LASTEXITCODE -ne 0) { throw "build failed in $tree" }
+          } finally { Pop-Location }
+        }
+        if ((git -C head rev-parse HEAD).Trim() -cne $env:HEAD_SHA) { throw 'head is not the PR head' }
+
+    - name: Run the headless reruns
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $out = Join-Path $env:RUNNER_TEMP 'proof'
+        $work = Join-Path $env:RUNNER_TEMP 'w'
+        $config = Join-Path $env:GITHUB_WORKSPACE 'proofsrc/proof/2531-headless/headless-config.json'
+        $rows = [System.Collections.Generic.List[string]]::new()
+        function Invoke-Proof([string]$tree, [string]$mode, [string]$case, [string]$data, [string]$tier, [string]$disk, [string]$expect) {
+          $env:PROOF2531_MODE = $mode
+          $env:PROOF2531_DATA = $data
+          $env:PROOF2531_OUT = Join-Path $out "$case/$tree"
+          $env:PROOF2531_TIER = $tier
+          $env:PROOF2531_DISK = $disk
+          $env:PROOF2531_CONFIG = $config
+          $env:PROOF2531_EXPECT_MODEL = $expect
+          dotnet test (Join-Path $env:GITHUB_WORKSPACE "$tree/tests/OpenClaw.SetupEngine.Tests") --no-build -c Debug -r win-x64 `
+            --filter 'FullyQualifiedName~Proof2531HeadlessRerun' --logger 'console;verbosity=normal' | Out-Host
+          $code = $LASTEXITCODE
+          Get-Content (Join-Path $env:PROOF2531_OUT "$mode-console.txt") -ErrorAction SilentlyContinue | Out-Host
+          $script:rows.Add("| $case | $tree | $mode | $tier | $disk | $expect | $(if ($code -eq 0) { 'pass' } else { "FAIL (exit $code)" }) |")
+          return $code
+        }
+        $required = @()
+        # (a) 16 GiB x64: a fresh install with ample disk picks Inkling; later 20 GiB free on a shared volume.
+        foreach ($tree in 'head', 'old') {
+          $data = Join-Path $work "a-$tree"
+          $required += Invoke-Proof head write 'a-x64-inkling' $data x64-16gib ample ''
+          $code = Invoke-Proof $tree rerun 'a-x64-inkling' $data x64-16gib low 'inkling-2-mini-ud-iq3-xxs'
+          if ($tree -eq 'head') { $required += $code }
+        }
+        # (b) 32 GB Spark: a fresh install picks Inkling at 128K; later 20 GiB free on a shared volume.
+        foreach ($tree in 'head', 'old') {
+          $data = Join-Path $work "b-$tree"
+          $required += Invoke-Proof head write 'b-spark-inkling' $data spark-32gb ample ''
+          $code = Invoke-Proof $tree rerun 'b-spark-inkling' $data spark-32gb low 'inkling-2-mini-ud-iq3-xxs'
+          if ($tree -eq 'head') { $required += $code }
+        }
+        # (c) Upgrade: v2026.12.8 installs Bonsai on a 16 GiB x64 PC; the same machine reruns setup after updating.
+        foreach ($tree in 'release', 'head', 'old') {
+          $data = Join-Path $work "c-$tree"
+          $required += Invoke-Proof release write 'c-x64-bonsai-upgrade' $data x64-16gib ample ''
+          $code = Invoke-Proof $tree rerun 'c-x64-bonsai-upgrade' $data x64-16gib ample 'bonsai-2-27b-ptq1-0'
+          if ($tree -ne 'old') { $required += $code }
+        }
+        # (d) 16 GiB x64 with Inkling at 64K; a 24 GiB card is then added beside it.
+        foreach ($tree in 'head', 'old') {
+          $data = Join-Path $work "d-$tree"
+          $required += Invoke-Proof head write 'd-x64-gpu-added' $data x64-16gib ample ''
+          $code = Invoke-Proof $tree rerun 'd-x64-gpu-added' $data x64-16gib+24gib ample 'inkling-2-mini-ud-iq3-xxs'
+          if ($tree -eq 'head') { $required += $code }
+        }
+        $summary = @(
+          "Runner: GitHub-hosted windows-latest. head=$env:HEAD_SHA old=$env:OLD_SHA release=$env:RELEASE_TAG",
+          '',
+          '| case | build | mode | tier | disk | expected model | result |',
+          '|---|---|---|---|---|---|---|') + $rows
+        $summary | Set-Content (Join-Path $out 'summary.md') -Encoding utf8NoBOM
+        $summary | Out-Host
+        # Redact runner paths from every captured file.
+        Get-ChildItem $out -Recurse -File | ForEach-Object {
+          $text = [System.IO.File]::ReadAllText($_.FullName)
+          $text = $text.Replace($work, '<local-data-root>').Replace($work.Replace('\', '\\'), '<local-data-root>')
+          $text = $text.Replace($env:RUNNER_TEMP, '<runner-temp>').Replace($env:RUNNER_TEMP.Replace('\', '\\'), '<runner-temp>')
+          $text = $text.Replace($env:GITHUB_WORKSPACE, '<workspace>').Replace($env:GITHUB_WORKSPACE.Replace('\', '\\'), '<workspace>')
+          [System.IO.File]::WriteAllText($_.FullName, $text)
+        }
+        if (@($required | Where-Object { $_ -ne 0 }).Count -gt 0) { throw 'A required proof run failed.' }
+        # The 2255ea99 contrast runs are expected to fail; only the required runs decide this step.
+        exit 0
+
+    - name: Upload proof
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: proof-2531-headless
+        path: ${{ runner.temp }}/proof
+        if-no-files-found: warn
