@@ -116,7 +116,9 @@ switch ($Mode) {
             $pub = Join-Path $Root 'pub-8dcfe73'
             if (Test-Path $pub) { Remove-Item $pub -Recurse -Force }
             $log = Join-Path $Root 'out\build-publish.log'
-            & dotnet publish src/OpenClaw.Tray.WinUI -c Release -r win-arm64 --self-contained --no-restore -o $pub -nologo *> $log
+            # Same command as CI's ARM64 release publish. CI embeds a separately signed cleanup host;
+            # this local build embeds the unsigned one built from the same commit.
+            & dotnet publish src/OpenClaw.Tray.WinUI -c Release -r win-arm64 --self-contained --no-restore -o $pub -nologo -p:RequireSignedCleanupHost=false *> $log
             "publish exit: $LASTEXITCODE"
             Get-Content $log | Select-String -Pattern 'error|warn.*NU|Build succeeded|->' | Select-Object -Last 15 | ForEach-Object { $_.Line }
         }
