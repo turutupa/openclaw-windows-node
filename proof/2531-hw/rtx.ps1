@@ -164,6 +164,7 @@ switch ($Mode) {
         $parts = $Arg.Split(',')
         $label = $parts[0]; $pubName = $parts[1]; $rootName = $parts[2]
         $flags = @(); if ($parts.Count -gt 3 -and $parts[3]) { $flags = $parts[3].Split(' ') }
+        $modelId = $null; if ($parts.Count -gt 4 -and $parts[4]) { $modelId = $parts[4] }
         $pub = Join-Path $Root $pubName
         $exe = (Get-ChildItem $pub -Recurse -Filter OpenClaw.Tray.WinUI.exe | Select-Object -First 1).FullName
         $runRoot = Join-Path $Root $rootName
@@ -180,12 +181,13 @@ switch ($Mode) {
         $bundled = Join-Path (Split-Path $exe) 'default-config.json'
         $cfgText = Get-Content $bundled -Raw
         $cfgText = [regex]::Replace($cfgText, '("LocalAi"\s*:\s*\{(?:\s*//[^\n]*\n)*\s*"Enabled"\s*:\s*)false', '${1}true')
+        if ($modelId) { $cfgText = [regex]::Replace($cfgText, '("SelectedModelId"\s*:\s*)null', "`${1}`"$modelId`"") }
         $cfg = Join-Path $out 'setup-config.json'
         Set-Content -Path $cfg -Value $cfgText -Encoding UTF8
         $sum = Join-Path $out 'summary.txt'
         Remove-Item $sum -ErrorAction SilentlyContinue
         Write-Both $sum "label=$label exe=$exe"
-        Write-Both $sum "config: bundled default-config.json, LocalAi.Enabled=true, LocalAi.SelectedModelId=null"
+        Write-Both $sum "config: bundled default-config.json, LocalAi.Enabled=true, LocalAi.SelectedModelId=$(if ($modelId) { $modelId } else { 'null' })"
         $block = [regex]::Match($cfgText, '"LocalAi"\s*:\s*\{[^}]*\}').Value
         ($block -split "`n") | Where-Object { $_ -notmatch '^\s*//' -and $_.Trim() } | ForEach-Object { Write-Both $sum "  cfg> $($_.Trim())" }
         Write-Both $sum "flags: $($flags -join ' ')"
