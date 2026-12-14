@@ -1,0 +1,24 @@
+mode: rerun
+build: v18.12.0
+fixture hardware: x64-16gib+24gib, X64, NVIDIA GeForce RTX 5080 16 GiB (GPU-discrete) + NVIDIA GeForce RTX 4090 24 GiB (GPU-added), disk free 500 GiB
+--config: headless-config-named.json
+  {
+    "headless": true,
+    "localAi": {
+      "enabled": true,
+      "selectedModelId": "inkling-2-mini-ud-iq3-xxs"
+    }
+  }
+SelectedModelId: inkling-2-mini-ud-iq3-xxs
+installed receipt before: model=inkling-2-mini-ud-iq3-xxs context=65536 runtime=b13075-cuda13.5-x64 arch=x64 gpu=GPU-discrete schema=5 sha256=e910d5485833d315
+steps:
+  Success        Checking Local AI compatibility
+  FailedTerminal Checking for an existing Local AI installation
+pipeline: Failed: The existing Local AI installation could not be reused safely: The existing managed Local AI installation does not match the selected runtime, GPU, and model recipe. Run uninstall to remove it before retrying setup.
+selected: model=inkling-2-mini-ud-iq3-xxs (Inkling 2 Mini (UD-IQ3_XXS)) profile=ctx-131072-q8_0 context=131072 runtime=b13075-cuda13.5-x64 origin=Explicit gpu=GPU-added
+reused receipt: (none)
+runtime downloads requested: 0, model downloads requested: 0, removals: 0
+receipt after: model=inkling-2-mini-ud-iq3-xxs context=65536 gpu=GPU-discrete sha256=e910d5485833d315 (unchanged)
+ERROR: EqualException: Assert.Equal() Failure: Values differ
+Expected: Success
+Actual:   Failed

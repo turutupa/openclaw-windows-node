@@ -1,0 +1,13 @@
+{"ts":"2026-12-14T05:37:44.0443318+00:00","run":"e49a6744c9d9","level":"info","msg":"Pipeline starting with 5 steps","data":{"run_id":"[REDACTED]"}}
+{"ts":"2026-12-14T05:37:44.0626447+00:00","run":"e49a6744c9d9","level":"info","msg":"step.started: Checking Local AI compatibility","data":{"step_id":"[REDACTED]"}}
+{"ts":"2026-12-14T05:37:44.0987301+00:00","run":"e49a6744c9d9","level":"info","msg":"Selected qualified Local AI plan","data":{"runtime":"b13075-cuda13.5-arm64","model":"inkling-2-mini-ud-iq3-xxs","selection":"Explicit","gpu":"GPU-spark","requestedPort":0}}
+{"ts":"2026-12-14T05:37:44.1043179+00:00","run":"e49a6744c9d9","level":"info","msg":"step.completed: preflight-local-ai-hardware → Success","data":{"step_id":"[REDACTED]","outcome":"Success","message":"Selected Inkling 2 Mini (UD-IQ3_XXS) for NVIDIA RTX Spark N1X.","elapsed_ms":38.7502}}
+{"ts":"2026-12-14T05:37:44.1087249+00:00","run":"e49a6744c9d9","level":"info","msg":"step.started: Checking for an existing Local AI installation","data":{"step_id":"[REDACTED]"}}
+{"ts":"2026-12-14T05:37:44.1201827+00:00","run":"e49a6744c9d9","level":"info","msg":"step.completed: reconcile-local-ai-installation → Success","data":{"step_id":"[REDACTED]","outcome":"Success","message":"Reused the verified managed Local AI installation.","elapsed_ms":10.9124}}
+{"ts":"2026-12-14T05:37:44.1212115+00:00","run":"e49a6744c9d9","level":"info","msg":"step.started: Installing llama-server","data":{"step_id":"[REDACTED]"}}
+{"ts":"2026-12-14T05:37:44.1230956+00:00","run":"e49a6744c9d9","level":"info","msg":"step.completed: acquire-local-ai-runtime → Skipped","data":{"step_id":"[REDACTED]","outcome":"Skipped","message":"Reusing the verified managed llama-server runtime.","elapsed_ms":1.4113}}
+{"ts":"2026-12-14T05:37:44.1240781+00:00","run":"e49a6744c9d9","level":"info","msg":"step.started: Downloading Local AI model from Hugging Face","data":{"step_id":"[REDACTED]"}}
+{"ts":"2026-12-14T05:37:44.1258923+00:00","run":"e49a6744c9d9","level":"info","msg":"step.completed: acquire-local-ai-model → Skipped","data":{"step_id":"[REDACTED]","outcome":"Skipped","message":"Reusing the verified managed Local AI model.","elapsed_ms":1.4051}}
+{"ts":"2026-12-14T05:37:44.1269153+00:00","run":"e49a6744c9d9","level":"info","msg":"step.started: Recording Local AI installation","data":{"step_id":"[REDACTED]"}}
+{"ts":"2026-12-14T05:37:44.1287631+00:00","run":"e49a6744c9d9","level":"info","msg":"step.completed: persist-local-ai-manifest → Skipped","data":{"step_id":"[REDACTED]","outcome":"Skipped","message":"Reusing the matching managed Local AI installation receipt.","elapsed_ms":1.4246}}
+{"ts":"2026-12-14T05:37:44.1296782+00:00","run":"e49a6744c9d9","level":"info","msg":"Pipeline completed successfully in 0.1s"}

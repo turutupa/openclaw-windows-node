@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 4,
+  "engine": "llama-server",
+  "engineVersion": "prism-b10772-e8fd209",
+  "architecture": "x64",
+  "runtimeId": "prism-b10772-cuda13-x64",
+  "modelCatalogId": "bonsai-2-27b-ptq1-0",
+  "selectedGpuId": "GPU-discrete",
+  "executablePath": "engines\\llama-server\\prism-b10772-e8fd209\\win-x64\\llama-server.exe",
+  "runtimeAssets": [
+    {
+      "fileName": "llama-prism-b10772-e8fd209-bin-win-cuda-13.3-x64.zip",
+      "sourceUrl": "https://github.com/PrismML-Eng/llama.cpp/releases/download/prism-b10772-e8fd209/llama-prism-b10772-e8fd209-bin-win-cuda-13.3-x64.zip",
+      "sizeBytes": 179142811,
+      "sha256": "984512655d5797835308ae7466c9d144f23ac511c1f18112806468c6bfb8876e"
+    },
+    {
+      "fileName": "cudart-llama-bin-win-cuda-13.3-x64.zip",
+      "sourceUrl": "https://github.com/PrismML-Eng/llama.cpp/releases/download/prism-b10772-e8fd209/cudart-llama-bin-win-cuda-13.3-x64.zip",
+      "sizeBytes": 390970417,
+      "sha256": "1462a050eb4c684921ba51dcc4cc488a036674c3e73e9945ee705b854808d03e"
+    }
+  ],
+  "modelPath": "models\\prism-ml\\Ternary-Bonsai-2-27B-gguf\\b072e1d3b35a0a630cece372c2127528e0994386\\Ternary-Bonsai-2-27B-PTQ1_0.gguf",
+  "modelCacheRoot": "<local-data-root>\\c-head\\hf-cache",
+  "cachedModelPath": "<local-data-root>\\c-head\\hf-cache\\models--prism-ml--Ternary-Bonsai-2-27B-gguf\\snapshots\\b072e1d3b35a0a630cece372c2127528e0994386\\Ternary-Bonsai-2-27B-PTQ1_0.gguf",
+  "modelId": "prism-ml/Ternary-Bonsai-2-27B-gguf@b072e1d3b35a0a630cece372c2127528e0994386",
+  "modelAlias": "bonsai-2-27b-ptq1-0",
+  "modelAsset": {
+    "fileName": "Ternary-Bonsai-2-27B-PTQ1_0.gguf",
+    "sourceUrl": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/resolve/b072e1d3b35a0a630cece372c2127528e0994386/Ternary-Bonsai-2-27B-PTQ1_0.gguf?download=true",
+    "sizeBytes": 5946648928,
+    "sha256": "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3"
+  },
+  "requestedPort": 0,
+  "endpoint": null,
+  "gatewayFallbackModel": null,
+  "contextLength": 8192,
+  "keyCachePrecision": "f16",
+  "valueCachePrecision": "f16",
+  "draftKeyCachePrecision": "f16",
+  "draftValueCachePrecision": "f16",
+  "installedAtUtc": "2026-12-14T05:37:49.537201+00:00"
+}
