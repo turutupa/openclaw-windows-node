@@ -113,12 +113,15 @@ switch ($Mode) {
             Section "restore $(Stamp)"
             & dotnet restore src/OpenClaw.Tray.WinUI -r win-arm64 -nologo 2>&1 | Select-Object -Last 5
             Section "publish $(Stamp)"
+            # Same command as CI's ARM64 release publish. CI embeds a separately signed cleanup host;
+            # this local build embeds the unsigned one built from the same commit. 'build dev' adds
+            # DevBuild=true: the unpackaged Dev identity (distro OpenClawGateway-Dev, Gateway port 18790).
+            $extra = @('-p:RequireSignedCleanupHost=false')
             $pub = Join-Path $Root 'pub-8dcfe73'
+            if ($Arg -eq 'dev') { $extra += '-p:DevBuild=true'; $pub = Join-Path $Root 'pub-8dcfe73-dev' }
             if (Test-Path $pub) { Remove-Item $pub -Recurse -Force }
             $log = Join-Path $Root 'out\build-publish.log'
-            # Same command as CI's ARM64 release publish. CI embeds a separately signed cleanup host;
-            # this local build embeds the unsigned one built from the same commit.
-            & dotnet publish src/OpenClaw.Tray.WinUI -c Release -r win-arm64 --self-contained --no-restore -o $pub -nologo -p:RequireSignedCleanupHost=false *> $log
+            & dotnet publish src/OpenClaw.Tray.WinUI -c Release -r win-arm64 --self-contained --no-restore -o $pub -nologo @extra *> $log
             "publish exit: $LASTEXITCODE"
             Get-Content $log | Select-String -Pattern 'error|warn.*NU|Build succeeded|->' | Select-Object -Last 15 | ForEach-Object { $_.Line }
         }
@@ -138,7 +141,7 @@ switch ($Mode) {
             "extracted exe: $($inner.FullName)"
         }
         Section 'artifacts'
-        foreach ($p in @((Join-Path $Root 'pub-8dcfe73'), $old)) {
+        foreach ($p in @($pub, $old)) {
             $exe = Get-ChildItem $p -Recurse -Filter OpenClaw.Tray.WinUI.exe -ErrorAction SilentlyContinue | Select-Object -First 1
             $dll = Get-ChildItem $p -Recurse -Filter OpenClaw.SetupEngine.dll -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($exe) {
@@ -162,7 +165,8 @@ switch ($Mode) {
         $env:OPENCLAW_TRAY_DATA_DIR = Join-Path $runRoot 'roaming'
         $env:OPENCLAW_TRAY_LOCALAPPDATA_DIR = Join-Path $runRoot 'localappdata'
         $env:HF_HUB_CACHE = $HfHub
-        $localData = Join-Path $env:OPENCLAW_TRAY_LOCALAPPDATA_DIR 'OpenClawTray'
+        $leaf = if ($pubName -like '*-dev') { 'OpenClawTray-Dev' } else { 'OpenClawTray' }
+        $localData = Join-Path $env:OPENCLAW_TRAY_LOCALAPPDATA_DIR $leaf
         New-Item -ItemType Directory -Force $env:OPENCLAW_TRAY_DATA_DIR, $env:OPENCLAW_TRAY_LOCALAPPDATA_DIR, $HfHub | Out-Null
 
         # The run's config is the build's own bundled default-config.json with only LocalAi.Enabled flipped on.
@@ -236,7 +240,7 @@ switch ($Mode) {
 
     'infer' {
         $runRoot = Join-Path $Root $Arg
-        $localData = Join-Path $runRoot 'localappdata\OpenClawTray'
+        $localData = (Get-ChildItem (Join-Path $runRoot 'localappdata') -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'LocalAI\state.json') } | Select-Object -First 1).FullName
         $out = Join-Path $Root "out\infer-$Arg"
         New-Item -ItemType Directory -Force $out | Out-Null
         $sum = Join-Path $out 'summary.txt'
@@ -312,7 +316,8 @@ switch ($Mode) {
     }
 
     'cleanup' {
-        $runRoot = Join-Path $Root $Arg
+        $runRoot = Join-Path $Root ($Arg.Split(',')[0])
+        if ($Arg.Contains(',')) { $Distro = $Arg.Split(',')[1] }
         $key = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss' | Where-Object { (Get-ItemProperty $_.PSPath).DistributionName -eq $Distro } | Select-Object -First 1
         if (-not $key) { "no $Distro distro"; break }
         $base = (Get-ItemProperty $key.PSPath).BasePath
