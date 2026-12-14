@@ -1,0 +1,6 @@
+{
+  "headless": true,
+  "localAi": {
+    "enabled": true
+  }
+}

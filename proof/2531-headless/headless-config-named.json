@@ -1,0 +1,7 @@
+{
+  "headless": true,
+  "localAi": {
+    "enabled": true,
+    "selectedModelId": "inkling-2-mini-ud-iq3-xxs"
+  }
+}
