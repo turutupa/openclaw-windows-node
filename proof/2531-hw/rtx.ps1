@@ -247,7 +247,9 @@ switch ($Mode) {
         Remove-Item $sum -ErrorAction SilentlyContinue
         $receiptPath = Join-Path $localData 'LocalAI\state.json'
         $m = Get-Content $receiptPath -Raw | ConvertFrom-Json
+        # Port 0 means setup allocated one and committed it as the receipt's endpoint for later restarts.
         $port = [int]$m.RequestedPort
+        if ($port -eq 0) { $port = ([Uri]$m.endpoint).Port }
         $exe = $m.ExecutablePath
         if (-not [IO.Path]::IsPathRooted($exe)) { $exe = Join-Path (Join-Path $localData 'LocalAI') $exe }
         $preset = Join-Path $localData 'LocalAI\llama-server-models.ini'
