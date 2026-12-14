@@ -248,9 +248,11 @@ switch ($Mode) {
     }
 
     'infer' {
-        $runRoot = Join-Path $Root $Arg
+        $rootName, $inferLabel = $Arg.Split(',')
+        if (-not $inferLabel) { $inferLabel = "infer-$rootName" }
+        $runRoot = Join-Path $Root $rootName
         $localData = (Get-ChildItem (Join-Path $runRoot 'localappdata') -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'LocalAI\state.json') } | Select-Object -First 1).FullName
-        $out = Join-Path $Root "out\infer-$Arg"
+        $out = Join-Path $Root "out\$inferLabel"
         New-Item -ItemType Directory -Force $out | Out-Null
         $sum = Join-Path $out 'summary.txt'
         Remove-Item $sum -ErrorAction SilentlyContinue
