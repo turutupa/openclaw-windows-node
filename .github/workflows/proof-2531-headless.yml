@@ -141,6 +141,8 @@ jobs:
           [System.IO.File]::WriteAllText($_.FullName, $text)
         }
         if (@($required | Where-Object { $_ -ne 0 }).Count -gt 0) { throw 'A required proof run failed.' }
+        # The 2255ea99 contrast runs are expected to fail; only the required runs decide this step.
+        exit 0
 
     - name: Upload proof
       if: ${{ always() }}
