@@ -324,6 +324,18 @@ switch ($Mode) {
         }
     }
 
+    'enginehost' {
+        # Fallback only: builds the 15-line host (proof/2531-hw/dell/tools) that calls a build's
+        # OpenClaw.SetupEngine.Program.Main, so a run can pass --no-rollback-on-failure.
+        $hostDir = Join-Path $Root 'enginehost'
+        New-Item -ItemType Directory -Force $hostDir | Out-Null
+        $sha = $Arg
+        foreach ($f in 'Program.cs', 'EngineHost.csproj') {
+            & curl.exe -fsSL -o (Join-Path $hostDir $f) "https://raw.githubusercontent.com/turutupa/openclaw-windows-node/$sha/proof/2531-hw/dell/tools/$f"
+        }
+        & dotnet build (Join-Path $hostDir 'EngineHost.csproj') -c Release -nologo -v q 2>&1 | Select-Object -Last 4
+    }
+
     'cleanup' {
         $runRoot = Join-Path $Root ($Arg.Split(',')[0])
         if ($Arg.Contains(',')) { $Distro = $Arg.Split(',')[1] }
