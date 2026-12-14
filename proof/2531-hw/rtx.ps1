@@ -324,6 +324,39 @@ switch ($Mode) {
         }
     }
 
+    'cuda' {
+        # Read-only: the CUDA driver's device name and cuMemGetInfo total/free, the reading the
+        # product's CudaHostHardwareProbe uses for RTX Spark SKU classification.
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class CudaProbe {
+    [DllImport("nvcuda.dll")] static extern int cuInit(uint flags);
+    [DllImport("nvcuda.dll")] static extern int cuDeviceGet(out int dev, int ordinal);
+    [DllImport("nvcuda.dll")] static extern int cuDeviceGetName(StringBuilder name, int len, int dev);
+    [DllImport("nvcuda.dll", EntryPoint = "cuDeviceTotalMem_v2")] static extern int cuDeviceTotalMem(out ulong bytes, int dev);
+    [DllImport("nvcuda.dll", EntryPoint = "cuCtxCreate_v2")] static extern int cuCtxCreate(out IntPtr ctx, uint flags, int dev);
+    [DllImport("nvcuda.dll", EntryPoint = "cuMemGetInfo_v2")] static extern int cuMemGetInfo(out ulong free, out ulong total);
+    [DllImport("nvcuda.dll", EntryPoint = "cuCtxDestroy_v2")] static extern int cuCtxDestroy(IntPtr ctx);
+    [DllImport("nvcuda.dll")] static extern int cuDriverGetVersion(out int v);
+    public static string Run() {
+        int r = cuInit(0); if (r != 0) return "cuInit " + r;
+        int ver; cuDriverGetVersion(out ver);
+        int dev; cuDeviceGet(out dev, 0);
+        var sb = new StringBuilder(256); cuDeviceGetName(sb, 256, dev);
+        ulong devTotal; cuDeviceTotalMem(out devTotal, dev);
+        IntPtr ctx; r = cuCtxCreate(out ctx, 0, dev); if (r != 0) return "cuCtxCreate " + r;
+        ulong free, total; cuMemGetInfo(out free, out total); cuCtxDestroy(ctx);
+        return string.Format("device0={0}; CUDA driver API {1}; cuDeviceTotalMem={2} bytes; cuMemGetInfo total={3} bytes ({4:F2} GiB), free={5} bytes ({6:F2} GiB)",
+            sb, ver, devTotal, total, total / 1073741824.0, free, free / 1073741824.0);
+    }
+}
+'@
+        [CudaProbe]::Run()
+        'product SKU boundaries (RtxSparkInferenceSelector, geometric midpoints of decimal GB): 16/32 = 22627416997, 32/48 = 39191835884, 48/64 = 55425625842 bytes'
+    }
+
     'enginehost' {
         # Fallback only: builds the 15-line host (proof/2531-hw/dell/tools) that calls a build's
         # OpenClaw.SetupEngine.Program.Main, so a run can pass --no-rollback-on-failure.
