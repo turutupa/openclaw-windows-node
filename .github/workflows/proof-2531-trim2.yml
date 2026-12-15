@@ -1,0 +1,88 @@
+name: Proof 2531 trim tests
+
+# Lives only on a proof branch; never part of a PR. Builds and runs the full test projects the PR touches,
+# at the trimmed PR head plus the local-only Inkling tests overlaid.
+
+on:
+  push:
+    branches: ['proof/2531-trim2-*']
+    paths: [.github/workflows/proof-2531-trim2.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - tests/OpenClaw.Shared.Tests
+          - tests/OpenClaw.SetupEngine.Tests
+          - tests/OpenClaw.Connection.Tests
+          - tests/OpenClaw.Tray.Tests
+          - tests/OpenClaw.Tray.UITests
+    env:
+      OPENCLAW_REPO_ROOT: ${{ github.workspace }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Setup .NET per global.json
+      uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: global.json
+
+    - name: Normalize checkout for GitVersion
+      shell: pwsh
+      run: ./scripts/Initialize-GitVersionCheckout.ps1
+
+    - name: Build
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        git log --oneline -3
+        ./scripts/Initialize-ReactorPackages.ps1
+        dotnet restore ${{ matrix.project }} -r win-x64
+        if ($LASTEXITCODE -ne 0) { throw 'Restore failed.' }
+        dotnet build ${{ matrix.project }} -c Debug -r win-x64 --no-restore
+        if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+
+    - name: Install WindowsAppRuntime
+      if: ${{ contains(matrix.project, 'Tray') }}
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        [xml]$props = Get-Content (Join-Path $env:GITHUB_WORKSPACE 'Directory.Build.props')
+        $version = $props.SelectSingleNode('/Project/PropertyGroup/MicrosoftWindowsAppSDKVersion').InnerText.Trim()
+        $channel = [regex]::Match($version, '^\d+\.\d+').Value
+        $exe = "$env:RUNNER_TEMP\WindowsAppRuntimeInstall.exe"
+        Invoke-WebRequest -Uri "https://aka.ms/windowsappsdk/$channel/$version/windowsappruntimeinstall-x64.exe" -OutFile $exe
+        & $exe --quiet
+        if ($LASTEXITCODE -ne 0) { throw "WindowsAppRuntimeInstall failed with exit code $LASTEXITCODE" }
+
+    - name: Configure UI desktop
+      if: ${{ contains(matrix.project, 'UITests') }}
+      shell: pwsh
+      run: ./scripts/Set-CiDesktopResolution.ps1
+
+    - name: Test
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $scratch = Join-Path $env:RUNNER_TEMP 'scratch'
+        $env:OPENCLAW_TRAY_DATA_DIR = Join-Path $scratch 'data'
+        $env:OPENCLAW_TRAY_APPDATA_DIR = Join-Path $scratch 'roaming'
+        $env:OPENCLAW_TRAY_LOCALAPPDATA_DIR = Join-Path $scratch 'local'
+        $filter = @()
+        # The UI test project is large; run the Local AI and Inkling UI tests there, everything elsewhere.
+        if ('${{ matrix.project }}' -like '*UITests') { $filter = @('--filter', 'FullyQualifiedName~LocalAi|FullyQualifiedName~Inkling') }
+        dotnet test ${{ matrix.project }} --no-build -c Debug -r win-x64 @filter `
+          --logger 'console;verbosity=minimal' --blame-hang --blame-hang-timeout 300s --blame-hang-dump-type none
+        if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
