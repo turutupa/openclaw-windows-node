@@ -1,0 +1,1 @@
+Screenshots for openclaw/openclaw-windows-node#2583 at commit fa1a3dd6, captured on a physical 32 GB RTX Spark (NVIDIA RTX Spark N1X, Windows ARM64, 12 GiB GPU carveout). 01 is the released build; 02-10 are the PR build.
