@@ -1044,10 +1044,31 @@ public abstract class WebSocketClientBase : IDisposable
         await SendRawWithOutcomeAsync(message, expectedConnectionGeneration, cancellationToken)
             .ConfigureAwait(false) == GenerationBoundSendOutcome.Sent;
 
-    protected virtual async Task<GenerationBoundSendOutcome> SendRawWithOutcomeAsync(
+    protected virtual Task<GenerationBoundSendOutcome> SendRawWithOutcomeAsync(
         string message,
         long expectedConnectionGeneration,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        SendRawWithOutcomeCoreAsync(message, expectedConnectionGeneration, cancellationToken, null);
+
+    /// <summary>
+    /// With <paramref name="abortStalledWriteAfter"/>, a frame write still running when
+    /// <paramref name="cancellationToken"/> is cancelled or the bound elapses aborts the socket, so the
+    /// partial frame is never completed later. The outcome is then <see cref="GenerationBoundSendOutcome.Unconfirmed"/>.
+    /// </summary>
+    protected Task<GenerationBoundSendOutcome> SendRawWithOutcomeAsync(
+        string message,
+        long expectedConnectionGeneration,
+        CancellationToken cancellationToken,
+        TimeSpan? abortStalledWriteAfter) =>
+        abortStalledWriteAfter is null
+            ? SendRawWithOutcomeAsync(message, expectedConnectionGeneration, cancellationToken)
+            : SendRawWithOutcomeCoreAsync(message, expectedConnectionGeneration, cancellationToken, abortStalledWriteAfter);
+
+    private async Task<GenerationBoundSendOutcome> SendRawWithOutcomeCoreAsync(
+        string message,
+        long expectedConnectionGeneration,
+        CancellationToken cancellationToken,
+        TimeSpan? abortStalledWriteAfter)
     {
         var transportCancellation = _cts.Token;
         using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(
@@ -1084,12 +1105,25 @@ public abstract class WebSocketClientBase : IDisposable
                 linkedCancellation.Token.ThrowIfCancellationRequested();
                 // A caller may leave the queue, but aborting a partial frame closes the shared socket.
                 sendStarted = true;
-                await ws.SendAsync(
+                using var writeAbort = abortStalledWriteAfter is { } bound
+                    ? CreateWriteAbort(linkedCancellation.Token, bound)
+                    : null;
+                var send = ws.SendAsync(
                         buffer.AsMemory(0, written),
                         WebSocketMessageType.Text,
                         true,
                         transportCancellation)
-                    .ConfigureAwait(false);
+                    .AsTask();
+                using var abortRegistration = writeAbort?.Token.Register(() =>
+                {
+                    // A finished write may already be acknowledged: keep the connection for its reply.
+                    if (send.IsCompleted) return;
+                    // Marks the generation client-aborted for the listener, then aborts even a superseded socket.
+                    AbortCurrentWebSocket(expectedConnectionGeneration);
+                    try { ws.Abort(); }
+                    catch (Exception ex) { _logger.Debug($"{ClientRole} stalled write abort threw: {ex.Message}"); }
+                }) ?? default;
+                await send.ConfigureAwait(false);
                 return IsCurrentConnection(ws, expectedConnectionGeneration)
                     ? GenerationBoundSendOutcome.Sent
                     : GenerationBoundSendOutcome.Unconfirmed;
@@ -1122,6 +1156,13 @@ public abstract class WebSocketClientBase : IDisposable
         {
             _sendLock.Release();
         }
+    }
+
+    private static CancellationTokenSource CreateWriteAbort(CancellationToken cancellationToken, TimeSpan bound)
+    {
+        var writeAbort = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        writeAbort.CancelAfter(bound);
+        return writeAbort;
     }
 
     /// <summary>Gracefully close the WebSocket connection.</summary>

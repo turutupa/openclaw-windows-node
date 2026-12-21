@@ -161,8 +161,8 @@ internal sealed class LocalAiGatewayRpcConfigurationTransport : ILocalAiGatewayA
 
     // Shutdown cancels the wait. A frame still queued behind other sends is withdrawn: it reached no
     // Gateway, so that is a plain cancellation. A written frame keeps waiting for its acknowledgement
-    // as long as a withdrawal would, measured from the write like a reply timeout, and a write already
-    // in progress gets the same bound to finish. Without an acknowledgement the receipt stays pending,
+    // as long as a withdrawal would, measured from the write like a reply timeout. A write still in
+    // progress aborts its connection, so no late bytes follow. Without an acknowledgement the receipt stays pending,
     // and the next start settles it from Gateway readback.
     private async Task<JsonElement> DrainPublicationAsync(
         Task<JsonElement> request, Func<bool> dispatched, Task written, Func<long> writtenAt, CancellationToken ct)

@@ -2127,15 +2127,17 @@ public partial class OpenClawGatewayClient : WebSocketClientBase, IOperatorGatew
     /// <summary>
     /// Sends a wizard request that <paramref name="sendCancellationToken"/> withdraws only while its
     /// frame still waits behind other sends; it then fails with <see cref="GatewayRequestNotSentException"/>
-    /// and nothing is written. Once the frame write starts the token is ignored, so a shared socket never
-    /// carries a partial frame, and the reply wait is bounded by <paramref name="timeoutMs"/> alone.
-    /// <paramref name="sent"/> runs once the frame is written, when that reply wait starts.
+    /// and nothing is written. A frame write that is cancelled, or still running after
+    /// <paramref name="timeoutMs"/>, aborts the connection so no late bytes follow, and the request fails
+    /// with <see cref="GatewayConnectionLostException"/>: its outcome is unknown. The reply wait is
+    /// bounded by <paramref name="timeoutMs"/> alone. <paramref name="sent"/> runs once the frame is
+    /// written, when that reply wait starts.
     /// </summary>
     public Task<JsonElement> SendWizardRequestAsync(
         string method, object? parameters, int timeoutMs, CancellationToken sendCancellationToken,
         Action? sent = null) =>
         SendResponseRequestAsync(method, parameters, timeoutMs, sendCancellationToken: sendCancellationToken,
-            sent: sent);
+            sent: sent, abortStalledWriteAfter: TimeSpan.FromMilliseconds(timeoutMs));
 
     private const string SearchRequestIdPrefix = "search:";
 
@@ -2247,7 +2249,8 @@ public partial class OpenClawGatewayClient : WebSocketClientBase, IOperatorGatew
     private async Task<JsonElement> SendResponseRequestAsync(
         string method, object? parameters, int timeoutMs, long? expectedConnectionEpoch = null,
         CancellationToken requestCancellationToken = default, bool searchRead = false,
-        bool includeSendInTimeout = false, CancellationToken sendCancellationToken = default, Action? sent = null)
+        bool includeSendInTimeout = false, CancellationToken sendCancellationToken = default, Action? sent = null,
+        TimeSpan? abortStalledWriteAfter = null)
     {
         using var timeoutCancellation = includeSendInTimeout ? new CancellationTokenSource() : null;
         timeoutCancellation?.CancelAfter(timeoutMs);
@@ -2257,7 +2260,7 @@ public partial class OpenClawGatewayClient : WebSocketClientBase, IOperatorGatew
                 CancellationToken, requestCancellationToken, timeoutCancellation.Token);
         var requestToken = requestCancellation.Token;
         requestToken.ThrowIfCancellationRequested();
-        // Reaches only the send queue: the transport ignores it once the frame write starts.
+        // Reaches only the send queue unless abortStalledWriteAfter lets it abort a started write.
         using var sendCancellation = sendCancellationToken.CanBeCanceled
             ? CancellationTokenSource.CreateLinkedTokenSource(requestToken, sendCancellationToken)
             : null;
@@ -2287,7 +2290,8 @@ public partial class OpenClawGatewayClient : WebSocketClientBase, IOperatorGatew
                 sendOutcome = await SendRawWithOutcomeAsync(
                         SerializeRequest(requestId, method, parameters),
                         connectionGeneration,
-                        sendCancellation?.Token ?? requestToken)
+                        sendCancellation?.Token ?? requestToken,
+                        abortStalledWriteAfter)
                     .WaitAsync(requestToken)
                     .ConfigureAwait(false);
             }
