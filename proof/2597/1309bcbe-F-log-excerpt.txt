@@ -1,0 +1,27 @@
+#2597 at 1309bcbe, unmodified Debug Arm64 build (no proof hook). Clean install, setup's app restart, chat.
+Windows 11 Arm64, 64 GB, local model qwen4-35b-a3b-mtp-q4-k-m. Times are the machine's local time (UTC-8).
+Redacted: no hostnames, user paths, usernames, tokens or keys; device ids shortened to <id>.
+
+Companion log
+12:52:01.214 [INFO] Started post-setup tray restart process
+12:52:34.821 [INFO] [GatewayClient] Sending frame: config.patch          (file-policy write)
+12:52:35.358 [INFO] [GatewayClient] Sending frame: config.patch          (Local AI endpoint-cycle withdrawal)
+12:52:39.020 [INFO] [GatewayClient] Sending frame: config.get
+12:52:39.036 [INFO] A concurrent Gateway config write landed first; retrying the Local AI change once on the new revision.
+12:52:40.459 [INFO] config.patch succeeded                               (the file-policy write; Gateway ack at the same ms)
+12:52:44.540 [INFO] [GatewayClient] Sending frame: config.patch          (the one retried withdrawal)
+12:53:44.243 [INFO] [GatewayClient] Sending frame: config.patch          (republish)
+12:53:52.290 [INFO] [GatewayClient] Sending frame: openclaw.setup.verify
+
+Gateway log
+12:52:34.842 [gateway] config.patch write actor=gateway-client changedPaths=plugins.entries.file-transfer.config.nodes.<id>,...
+12:52:37.651 [ws] res ✗ config.patch 2291ms errorCode=INVALID_REQUEST errorMessage=config changed since last load; re-run config.get and retry
+12:52:40.459 [ws] res ✓ config.patch 5636ms                              (file-policy write)
+12:52:44.556 [gateway] config.patch write actor=gateway-client changedPaths=models.providers.llamacpp   (retried withdrawal applied)
+12:52:48.562 [ws] res ✓ config.patch 4020ms
+12:53:44.258 [gateway] config.patch write actor=gateway-client changedPaths=models.providers.llamacpp   (republish applied)
+12:53:47.676 [ws] res ✓ config.patch 3432ms
+12:54:00.841 [ws] res ✓ openclaw.setup.verify 8549ms
+12:54:13.631 [ws] res ✓ chat.send 1033ms
+
+Receipt after the run: Pending=False, AutomaticRecoveryEnabled=True (written 12:53:47.68, at the republish ack).
