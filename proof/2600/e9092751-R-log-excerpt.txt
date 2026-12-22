@@ -1,0 +1,37 @@
+#2600 restart recovery, commit e9092751 (#2600 ee206da4 merged with #2597 a515a183) + test-only hook
+(the hook only drops one config.patch reply and asks the app to quit through its own exit handler; Debug build only).
+Windows 11 ARM64, clean native install, packaged Gateway 2026.12.11134.0, model Qwen4 35B-A3B (Q4_K_M).
+Redacted: Gateway id, session keys, host names, user paths.
+
+-- All set (before the fault) --
+22:35:52Z R-all-set llama-server router listen=55759, model process listen=55763 (started by the router)
+22:35:53Z R-all-set binding Pending=False AutomaticRecoveryEnabled=True
+
+-- First relaunch: drop the automatic republish's reply, quit via the exit handler --
+[14:36:09.095] [GatewayClient] Sending frame: config.patch          (not a provider publish, so not faulted)
+[14:37:07.143] PROOF fault armed drop 0 ms on config.patch (publishes=True)
+[14:37:08.329] [GatewayClient] Sending frame: config.patch          (republish on port 51354)
+[14:37:11.808] PROOF fault drop 0 ms: Gateway acknowledged config.patch after 4662 ms
+[14:37:11.809] [WARN] The guarded Local AI configuration change was not confirmed. Preserve the endpoint and reconnect the original Gateway to reconcile; do not retry an offline write.
+[14:37:12.146] PROOF requesting app exit 5000 ms after config.patch dispatch
+[14:37:12.165] Shutdown: disposing local AI recovery
+[14:37:15.706] [WARN] Gateway '<gateway-id>' has an unconfirmed Local AI write. Restore its authenticated listener at 'http://<host>:51354/v1' and retry Use Local AI. ...
+[14:37:15.708] Shutdown: disposed local AI recovery
+22:37:18Z R first run exited=True via exit handler=True
+22:37:18Z R-after-quit binding Pending=True PendingLegacyProvider=False AutomaticRecoveryEnabled=True
+22:37:18Z R-after-quit llama-server none; receipt endpoint port=51354
+
+-- Second relaunch: no fault, no clicks --
+22:37:23Z R relaunched Companion with no fault and no clicks
+22:38:22Z R llama-server up 58s after relaunch: router argPort=51354 listen=51354
+[14:38:23.231] [GatewayClient] Sending frame: openclaw.setup.verify
+22:38:34Z R receipt settled=True after 71s (binding Pending=False, written 22:38:32Z)
+22:38:50Z R-relaunch llama-server router listen=51354, model process listen=51363 (started by the router)
+22:38:50Z R-relaunch config.patch frames sent=0
+[14:39:00.814] Sent chat message (33 chars)
+[14:39:13.158] [ChatTrace] chat.message role='assistant' len=8   (PROOF-OK, 12.3 s after send)
+22:39:11Z..22:39:14Z R-final config.patch frames sent=0, binding Pending=False
+
+-- Gateway readback over the CLI after the run (no secrets printed) --
+llamacpp provider: present=True port=51354 apiKey=masked models=qwen4-35b-a3b-mtp-q4-k-m
+primary model: llamacpp/qwen4-35b-a3b-mtp-q4-k-m
