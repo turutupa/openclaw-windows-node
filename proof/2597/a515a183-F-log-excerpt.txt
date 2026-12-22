@@ -1,0 +1,28 @@
+#2597 merge commit a515a183 (parents 1309bcbe and main 7602f4f2, which includes #2591), UNMODIFIED Debug Arm64 build
+(no proof hook). Clean native install, setup's app restart, chat on Qwen4 35B-A3B.
+Packaged Gateway 2026.12.11134.0. Windows 11 Arm64, 64 GB. Times are the machine's local time (UTC-8).
+Redacted: no hostnames, user paths, usernames, tokens or keys; node id shortened.
+
+Companion log
+14:06:33.553 [INFO] Started post-setup tray restart process
+14:07:07.184 [INFO] [GatewayClient] Sending frame: config.patch          (file-policy write)
+14:07:07.748 [INFO] [GatewayClient] Sending frame: config.patch          (Local AI endpoint-cycle withdrawal)
+14:07:11.346 [INFO] A concurrent Gateway config write landed first; retrying the Local AI change once on the new revision.
+14:07:12.774 [INFO] config.patch succeeded                               (the file-policy write; Gateway ack 14:07:12.773)
+14:07:16.915 [INFO] [GatewayClient] Sending frame: config.patch          (the one retry)
+14:08:18.050 [INFO] [GatewayClient] Sending frame: config.patch          (republish)
+14:08:27.324 [INFO] [GatewayClient] Sending frame: openclaw.setup.verify
+
+Gateway log
+14:07:07.204 [gateway] config.patch write actor=gateway-client changedPaths=plugins.entries.file-transfer.config.nodes.369d02a2…,…   (file policy)
+14:07:10.086 [ws] res ✗ config.patch 2336ms errorCode=INVALID_REQUEST errorMessage=config changed since last load; re-run config.get and retry
+14:07:12.773 [ws] res ✓ config.patch 5588ms                              (file policy)
+14:07:16.929 [gateway] config.patch write actor=gateway-client changedPaths=models.providers.llamacpp   (retry applied)
+14:07:20.936 [ws] res ✓ config.patch 4021ms
+14:08:18.063 [gateway] config.patch write actor=gateway-client changedPaths=models.providers.llamacpp   (republish)
+14:08:22.612 [ws] res ✓ config.patch 4560ms
+14:08:36.255 [ws] res ✓ openclaw.setup.verify 8929ms
+
+Setup: "All set!" at 14:08:38; chat reply "PROOF-OK" on Qwen4 35B-A3B (Q4_K_M) at 14:09:05.
+Receipt: Pending=False, AutomaticRecoveryEnabled=True (written 14:08:22.618, at the republish ack).
+No "Waiting for the selected Local AI runtime to recover" screen in any capture or UI dump.
