@@ -49,6 +49,7 @@
 //     on an automatic resume, by Gateway readback of the exact route the pending write sent.
 //   - User-edited allowlist entries and provider keys are preserved, never overwritten;
 //     edited routes require live inference verification before withdrawal.
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using OpenClaw.Connection;
@@ -715,6 +716,10 @@ internal sealed class LocalAiGatewayLifecycle(
         _store.Exists ? RunNativeAsync(install, reason, cancellationToken) :
             wsl.QuiesceAsync(install, reason, cancellationToken);
 
+    public Task<LocalAiEndpointLifecycleResult> QuiesceForRepublishAsync(LocalAiResolvedInstall install,
+        CancellationToken cancellationToken) => _store.Exists ? RunNativeAsync(install, LocalAiQuiesceReason.EndpointCycle,
+            cancellationToken, republishes: true) : wsl.QuiesceAsync(install, LocalAiQuiesceReason.EndpointCycle, cancellationToken);
+
     /// <summary>Publishes the native route or delegates publication to WSL ownership.</summary>
     public Task<LocalAiEndpointLifecycleResult> PublishAsync(LocalAiResolvedInstall install,
         CancellationToken cancellationToken = default) =>
@@ -727,8 +732,31 @@ internal sealed class LocalAiGatewayLifecycle(
 
     private async Task<LocalAiEndpointLifecycleResult> RunNativeAsync(
         LocalAiResolvedInstall install, LocalAiQuiesceReason? reason, CancellationToken ct,
-        IProgress<LocalAiRuntimeStartStage>? progress = null)
+        IProgress<LocalAiRuntimeStartStage>? progress = null, bool republishes = false)
     {
+        // A recovery verified by the first attempt still ends when its retry publishes.
+        var verifiedRecoveryPublication = new StrongBox<bool>();
+        try
+        {
+            return await RunNativeOnceAsync(install, reason, ct, progress, retried: false,
+                verifiedRecoveryPublication, republishes).ConfigureAwait(false);
+        }
+        catch (LocalAiGatewayWriteRejectedException)
+        {
+            // Another writer, such as the file-access policy sync, landed first and left this
+            // route untouched. The receipt now holds that revision: run the operation once more.
+            logger.Info("A concurrent Gateway config write landed first; retrying the Local AI change once on the new revision.");
+            return await RunNativeOnceAsync(install, reason, ct, progress, retried: true,
+                verifiedRecoveryPublication, republishes).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<LocalAiEndpointLifecycleResult> RunNativeOnceAsync(
+        LocalAiResolvedInstall install, LocalAiQuiesceReason? reason, CancellationToken ct,
+        IProgress<LocalAiRuntimeStartStage>? progress, bool retried, StrongBox<bool> verifiedRecoveryPublication,
+        bool republishes)
+    {
+        bool routeExisted = false;
         try
         {
             using var publicationWait = reason is null
@@ -748,8 +776,8 @@ internal sealed class LocalAiGatewayLifecycle(
             var rpc = new LocalAiGatewayRpcConfigurationTransport(target, transport);
             var current = await rpc.CaptureAsync(ct).ConfigureAwait(false);
             var config = JsonNode.Parse(current.Config.GetRawText())!;
+            routeExisted = config["models"]?["providers"]?["llamacpp"] is not null;
             binding = SettleUnconfirmedPrimary(binding, config);
-            bool verifiedRecoveryPublication = false;
             if (reason == LocalAiQuiesceReason.Teardown && binding.AddedAllowlistEntry &&
                 config["agents"]?["defaults"]?["models"]?[binding.ModelRef] is { } entry &&
                 entry is not JsonObject { Count: 0 })
@@ -821,7 +849,7 @@ internal sealed class LocalAiGatewayLifecycle(
                         _endpointRecovery = null;
                         return LocalAiEndpointLifecycleResult.Ok();
                     }
-                    verifiedRecoveryPublication = true;
+                    verifiedRecoveryPublication.Value = true;
                 }
                 else
                 {
@@ -832,7 +860,8 @@ internal sealed class LocalAiGatewayLifecycle(
             _store.Save(binding);
             var guarded = new JournaledTransport(
                 new(target, transport) { EndpointCycle = reason == LocalAiQuiesceReason.EndpointCycle }, _store, binding,
-                reason == LocalAiQuiesceReason.Teardown);
+                reason, republishes, async proofCt => (await new GatewayAiSetupClient(transport)
+                    .VerifyConfiguredAsync(binding.ModelRef, proofCt).ConfigureAwait(false)).Ok);
             var coordinator = new LocalAiGatewayProviderCoordinator(guarded, _credentials.GetOrCreate, logger, getString);
             var ownedInstall = install with { Manifest = install.Manifest with { GatewayFallbackModel = binding.PreviousPrimary } };
             ct.ThrowIfCancellationRequested();
@@ -842,16 +871,21 @@ internal sealed class LocalAiGatewayLifecycle(
                 : await coordinator.PublishAsync(ownedInstall, ct).ConfigureAwait(false);
             if (result.Success && reason == LocalAiQuiesceReason.Teardown)
                 await guarded.CompleteTeardownAsync(ct).ConfigureAwait(false);
-            if (result.Success && verifiedRecoveryPublication)
+            if (result.Success && verifiedRecoveryPublication.Value)
                 _endpointRecovery = null;
             return result;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (LocalAiGatewayWriteRejectedException ex) when (ex.OwnedRouteUnchanged && !retried) { throw; }
         catch (Exception ex)
         {
             logger.Warn($"Native Local AI route requires reconciliation ({ex.GetType().Name}).");
             return LocalAiEndpointLifecycleResult.Failed(
-                "The original native Gateway route could not be safely updated. Its saved ownership or configuration changed, or it is offline. Reconnect it and review Local AI before retrying.");
+                "The original native Gateway route could not be safely updated. Its saved ownership or configuration changed, or it is offline. Reconnect it and review Local AI before retrying.") with
+            {
+                // A rejected write changed nothing, so an existing route still serves: keep its listener.
+                PreserveEndpoint = ex is LocalAiGatewayWriteRejectedException && reason is null && routeExisted,
+            };
         }
     }
 
@@ -944,9 +978,21 @@ internal sealed class LocalAiGatewayLifecycle(
             throw new LocalAiSelectionRejectedException("The Local AI installation belongs to a different Gateway or device identity.");
     }
 
+    // The parts of Gateway config a native Local AI operation owns or decides on. Publication adds
+    // the owned entry only to an existing allowlist, and the receipt recorded that at bind, so a
+    // created or removed allowlist changes what the receipt would later need to withdraw.
+    private static bool SameOwnedRoute(LocalAiNativeBinding binding, JsonNode before, JsonNode after) =>
+        (before["agents"]?["defaults"]?["models"] is null) == (after["agents"]?["defaults"]?["models"] is null) &&
+        JsonNode.DeepEquals(before["models"]?["providers"]?["llamacpp"], after["models"]?["providers"]?["llamacpp"]) &&
+        JsonNode.DeepEquals(before["agents"]?["defaults"]?["model"]?["primary"], after["agents"]?["defaults"]?["model"]?["primary"]) &&
+        JsonNode.DeepEquals(before["agents"]?["defaults"]?["models"]?[binding.ModelRef],
+            after["agents"]?["defaults"]?["models"]?[binding.ModelRef]);
+
     private sealed class JournaledTransport(
         LocalAiGatewayRpcConfigurationTransport rpc, LocalAiNativeBindingStore store,
-        LocalAiNativeBinding binding, bool teardown) : ILocalAiGatewayAtomicConfigurationTransport
+        LocalAiNativeBinding binding, LocalAiQuiesceReason? reason, bool republishes,
+        Func<CancellationToken, Task<bool>> provesCredential)
+        : ILocalAiGatewayAtomicConfigurationTransport
     {
         private LocalAiNativeBinding _binding = binding;
         private bool _applied;
@@ -1014,7 +1060,7 @@ internal sealed class LocalAiGatewayLifecycle(
             CancellationToken ct, IReadOnlyList<string>? replacePaths = null)
         {
             var outgoing = JsonNode.Parse(patch.GetRawText())!.AsObject();
-            if (teardown && _binding.AddedAllowlistEntry)
+            if (reason == LocalAiQuiesceReason.Teardown && _binding.AddedAllowlistEntry)
             {
                 var agents = outgoing["agents"] as JsonObject ?? new JsonObject();
                 if (outgoing["agents"] is null) outgoing["agents"] = agents;
@@ -1045,6 +1091,43 @@ internal sealed class LocalAiGatewayLifecycle(
                     if (outgoing["agents"]?["defaults"]?["models"] is JsonObject) route["allowlistExists"] = true;
                     _withdrawnRoute = route;
                 }
+            }
+            catch (LocalAiGatewayWriteRejectedException)
+            {
+                // Nothing was written, so the receipt returns to its state before dispatch. A newer
+                // revision is adopted only when it left this route exactly as the write's base saw it.
+                store.Save(_binding);
+                var fresh = await rpc.CaptureAsync(ct).ConfigureAwait(false);
+                var before = JsonNode.Parse(expected.Config.GetRawText())!;
+                bool unchanged = SameOwnedRoute(_binding, before, JsonNode.Parse(fresh.Config.GetRawText())!);
+                // Only a cycle whose caller republishes Companion's provider right after may retry: a key-only edit cannot survive that.
+                if (unchanged && !republishes &&
+                    before["models"]?["providers"]?["llamacpp"]?["apiKey"]?.ToString() ==
+                    LocalAiGatewayProviderDefinition.CliRedactedApiKey)
+                {
+                    // A masked key reads the same after another writer edits it. Any other removal is never
+                    // retried over it; a provider write retries only once the listener proves the Gateway
+                    // still sends this credential and nothing changed meanwhile.
+                    unchanged = false;
+                    if (outgoing["models"]?["providers"]?["llamacpp"] is JsonObject)
+                    {
+                        try
+                        {
+                            unchanged = await provesCredential(ct).ConfigureAwait(false) &&
+                                (await rpc.CaptureAsync(ct).ConfigureAwait(false)).Hash == fresh.Hash;
+                        }
+                        // An unproven credential only forgoes the retry; the rejected write changed nothing.
+                        catch (GatewayConnectionLostException) when (!ct.IsCancellationRequested) { }
+                        catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException or
+                            IOException or UnauthorizedAccessException or TimeoutException) { }
+                    }
+                }
+                if (unchanged)
+                {
+                    _binding = _binding with { ConfigHash = fresh.Hash };
+                    store.Save(_binding);
+                }
+                throw new LocalAiGatewayWriteRejectedException(unchanged);
             }
             finally
             {
