@@ -1,0 +1,31 @@
+#2597 at 1309bcbe, UNMODIFIED Debug Arm64 build (no proof hook). Clean install, setup's app restart, natural race.
+Packaged Gateway 2026.12.11134.0. Windows 11 Arm64, 64 GB, local model qwen4-35b-a3b-mtp-q4-k-m.
+Times are the machine's local time (UTC-8). Redacted: no hostnames, user paths, usernames, tokens or keys.
+
+The other writer: the Companion's file-policy write adds this PC's node entry (id 8f3fae2d…) to the Gateway config.
+
+Gateway log
+13:21:02.617 [gateway] config.patch write actor=gateway-client changedPaths=plugins.entries.file-transfer.config.nodes.8f3fae2d…,plugins.…   (the unrelated value)
+13:21:05.518 [ws] res ✗ config.patch 2375ms errorCode=INVALID_REQUEST errorMessage=config changed since last load; re-run config.get and retry   (our withdrawal, stale)
+13:21:08.781 [ws] res ✓ config.patch 6185ms                              (the file-policy write)
+13:21:13.007 [gateway] config.patch write actor=gateway-client changedPaths=models.providers.llamacpp   (the one retry)
+13:21:17.181 [ws] res ✓ config.patch 4188ms
+13:22:13.621 [gateway] config.patch write actor=gateway-client changedPaths=models.providers.llamacpp   (republish)
+13:22:17.018 [ws] res ✓ config.patch 3408ms
+13:22:30.908 [ws] res ✓ openclaw.setup.verify 9212ms
+13:22:42.888 [ws] res ✓ chat.send 1017ms
+
+Companion log
+13:20:28.889 [INFO] Started post-setup tray restart process
+13:21:02.595 [INFO] [GatewayClient] Sending frame: config.patch          (file-policy write)
+13:21:03.140 [INFO] [GatewayClient] Sending frame: config.patch          (our withdrawal)
+13:21:07.054 [INFO] A concurrent Gateway config write landed first; retrying the Local AI change once on the new revision.
+13:21:12.992 [INFO] [GatewayClient] Sending frame: config.patch          (the one retry)
+13:22:13.607 [INFO] [GatewayClient] Sending frame: config.patch          (republish)
+13:22:21.694 [INFO] [GatewayClient] Sending frame: openclaw.setup.verify
+
+Readback from outside the app (packaged Gateway CLI, 13:33:22, after the retry and the republish)
+config get plugins.entries.file-transfer.config.nodes  -> 1 node entry: 8f3fae2d…   (the other writer's value is still there)
+config get models.providers.llamacpp                    -> provider present, apiKey masked by the CLI, model qwen4-35b-a3b-mtp-q4-k-m
+config get agents.defaults.model.primary                -> llamacpp/qwen4-35b-a3b-mtp-q4-k-m
+Receipt: Pending=False, AutomaticRecoveryEnabled=True.
