@@ -101,14 +101,15 @@ public class LocalCustomModelTests
         Assert.Equal($"ctx-{preferredContext}-f16", profiles[0].Id);
         Assert.Equal($"ctx-{preferredContext}-q8_0", profiles[1].Id);
         Assert.All(profiles, profile => Assert.InRange(profile.ContextTokens, 1, trainedContext));
+        Assert.All(profiles, profile => Assert.Equal(
+            profile.ContextTokens <= 32_768, profile.RuntimeWorkspaceBytes == 2 * GiB));
         Assert.Equal(profiles.Count, profiles.Select(profile => profile.Id).Distinct().Count());
     }
 
     [Theory]
-    [InlineData(8, LocalInferenceEligibilityStatus.Eligible)]
-    [InlineData(1, LocalInferenceEligibilityStatus.EligibleButBusy)]
-    public void CustomModel_LongContextQwen4BUsesShorterProfileOnEightGiB(
-        int freeVramGiB, LocalInferenceEligibilityStatus expectedStatus)
+    [InlineData(8)]
+    [InlineData(1)]
+    public void CustomModel_LongContextQwen4BUsesShorterProfileOnEightGiB(int freeVramGiB)
     {
         var recipe = Recipe(2_783_447_104, trainedContext: 262144) with
         {
@@ -123,11 +124,11 @@ public class LocalCustomModelTests
 
         LocalInferenceEligibilityResult result = LocalInferenceEligibility.EvaluateCustom(hardware, model);
 
-        Assert.Equal(expectedStatus, result.Status);
+        Assert.Equal(LocalInferenceEligibilityStatus.Eligible, result.Status);
         Assert.InRange(result.RequiredTotalMemoryBytes, 1, 8 * GiB);
         Assert.Equal(model.Id, result.Plan!.Model.Id);
         Assert.Equal("llama.cpp", result.Plan.Runtime.Family);
-        Assert.Equal("ctx-16384-q8_0", result.Plan.Profile.Id);
+        Assert.Equal("ctx-32768-q8_0", result.Plan.Profile.Id);
     }
 
     [Fact]

@@ -211,7 +211,7 @@ public sealed partial class LocalAiPage : Page
         {
             LocalAiFitWarning.Message = LocalizationHelper.Format("LocalAiPage_FitWarningFormat",
                 warning.RequiredMemoryBytes / BytesPerGigabyte, warning.GpuName,
-                (warning.DetectedMemoryBytes ?? 0) / BytesPerGigabyte);
+                (warning.UsableMemoryBytes ?? 0) / BytesPerGigabyte);
             LocalAiFitWarning.IsOpen = true;
         }
         else
@@ -339,11 +339,11 @@ public sealed partial class LocalAiPage : Page
             LocalizationHelper.GetString("LocalAi_Reason_HardwareFactsIncomplete"),
         LocalInferenceUnavailableReasonKind.InsufficientGpuMemory =>
             LocalizationHelper.Format(
-                "LocalAi_Reason_InsufficientGpuMemory",
+                reason.InsufficientGpuMemoryResourceKey,
                 reason.ModelDisplayName ?? LocalizationHelper.GetString("LocalAi_Reason_UnknownModelName"),
                 FormatGigabytes(reason.RequiredGigabytes),
-                reason.DetectedGigabytes is { } detected
-                    ? FormatGigabytes(detected)
+                reason.UsableGigabytes is { } usable
+                    ? FormatGigabytes(usable)
                     : LocalizationHelper.GetString("LocalAi_Reason_UnknownMemoryAmount")),
         LocalInferenceUnavailableReasonKind.InsufficientSystemMemory =>
             LocalizationHelper.Format("LocalAi_Reason_InsufficientSystemMemory", FormatGigabytes(reason.RequiredSystemGigabytes)),

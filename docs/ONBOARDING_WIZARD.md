@@ -1276,7 +1276,7 @@ as another workload. Installed, healthy, reachable and Gateway-verified are
 separate facts.
 
 `LocalAiOnboardingSnapshot.ShowLocalChoice` hides only a confirmed unsupported
-fresh device: no NVIDIA GPU, insufficient total GPU memory, or CUDA capability
+fresh device: no NVIDIA GPU, insufficient usable GPU memory, or CUDA capability
 below the runtime requirement. It uses the existing eligibility failure code,
 not another hardware probe or a production test override. Unknown/checking
 facts, busy GPUs, old drivers, missing runtime/catalog entries and unknown

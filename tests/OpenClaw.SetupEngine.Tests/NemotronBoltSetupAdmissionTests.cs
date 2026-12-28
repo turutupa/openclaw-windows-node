@@ -314,12 +314,13 @@ public class NemotronBoltSetupAdmissionTests
                 : new LocalAiDiskSpaceInfo(500L << 30, 500L << 30, false));
 
     /// <summary>Saves the x64 hub-cache receipt setup writes for a catalog model and returns it.</summary>
-    private static async Task<LocalAiInstallManifest> SaveReceiptAsync(TempDirectory temp, string modelId,
-        string gpuId, string profileId, LocalModelInfo? installedModel = null)
+    internal static async Task<LocalAiInstallManifest> SaveReceiptAsync(TempDirectory temp, string modelId,
+        string gpuId, string profileId, LocalModelInfo? installedModel = null, string? installedRuntimeId = null)
     {
         var model = installedModel ?? LocalModelCatalog.Find(modelId)!;
         var profile = LocalModelCatalog.FindProfile(model, profileId)!;
-        var runtime = LlamaRuntimeCatalog.Find(RuntimeArchitecture.X64, model.RuntimeFamily)!;
+        var runtime = LlamaRuntimeCatalog.FindInstalled(installedRuntimeId) ??
+            LlamaRuntimeCatalog.Find(RuntimeArchitecture.X64, model.RuntimeFamily)!;
         var additional = LocalModelCatalog.AdditionalArtifacts(model);
         var source = (HuggingFaceRevisionSource)model.Weights.Source;
         var paths = new LocalAiPaths(temp.Path);
@@ -340,9 +341,12 @@ public class NemotronBoltSetupAdmissionTests
         };
         var receipt = new LocalAiInstallManifest
         {
-            SchemaVersion = additional.IsEmpty
+            SchemaVersion = model.CustomRecipe is not null
+                ? LocalAiInstallManifest.CustomModelSchemaVersion
+                : additional.IsEmpty
                 ? LocalAiInstallManifest.HubCacheReceiptSchemaVersion
                 : LocalAiInstallManifest.AdditionalAssetsSchemaVersion,
+            CustomModel = model.CustomRecipe,
             Architecture = "x64", EngineVersion = runtime.ReleaseTag, RuntimeId = runtime.Id,
             ModelCatalogId = model.Id, ModelAlias = model.Id, SelectedGpuId = gpuId,
             ExecutablePath = Path.GetRelativePath(paths.RootDirectory,

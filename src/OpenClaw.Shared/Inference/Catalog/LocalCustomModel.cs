@@ -36,6 +36,8 @@ public static partial class LocalCustomModel
 {
     public const string IdPrefix = "hf-";
     private const string InvalidReceipt = "The custom Local AI model receipt is invalid.";
+    private const int ShortContextTokens = 32_768;
+    private const long ShortContextWorkspaceReserveBytes = 2L * 1024 * 1024 * 1024;
 
     /// <summary>Returns whether an identifier uses the reserved custom-model namespace.</summary>
     public static bool IsCustomId(string? id) => id?.StartsWith(IdPrefix, StringComparison.Ordinal) == true;
@@ -137,7 +139,7 @@ public static partial class LocalCustomModel
             (LocalModelCatalog.ReducedContextTokens, LocalModelCatalog.ReducedContextWorkspaceReserveBytes),
             (LocalModelCatalog.MinimumContextTokens, LocalModelCatalog.MinimumContextWorkspaceReserveBytes),
         ];
-        int[] shorterContexts = [32_768, 16_384, 8_192, 4_096];
+        int[] shorterContexts = [ShortContextTokens, 16_384, 8_192, 4_096];
         var profiles = new List<LocalInferenceRunProfile>((tiers.Length + shorterContexts.Length) * 2);
         foreach ((int tokens, long workspace) in tiers)
         {
@@ -146,19 +148,22 @@ public static partial class LocalCustomModel
             AddProfiles(tokens, workspace);
         }
 
-        const long minimumReserve = LocalModelCatalog.MinimumContextWorkspaceReserveBytes;
         if (profiles.Count == 0)
         {
             int context = Math.Max(1024, recipe.TrainedContextTokens / 1024 * 1024);
-            AddProfiles(context, minimumReserve);
+            AddProfiles(context, ShorterContextReserve(context));
         }
 
         foreach (int context in shorterContexts)
         {
             if (context < profiles[^1].ContextTokens)
-                AddProfiles(context, minimumReserve);
+                AddProfiles(context, ShorterContextReserve(context));
         }
         return profiles.AsReadOnly();
+
+        static long ShorterContextReserve(int tokens) => tokens <= ShortContextTokens
+            ? ShortContextWorkspaceReserveBytes
+            : LocalModelCatalog.MinimumContextWorkspaceReserveBytes;
 
         void AddProfiles(int tokens, long workspace)
         {

@@ -26,7 +26,7 @@ public sealed record LocalInferenceUnavailableReason(
     LocalInferenceUnavailableReasonKind Kind,
     string? ModelDisplayName,
     double RequiredGigabytes,
-    double? DetectedGigabytes,
+    double? UsableGigabytes,
     string? DetectedDriverVersion,
     string MinimumDriverVersion,
     double RequiredSystemGigabytes = 0,
@@ -34,6 +34,9 @@ public sealed record LocalInferenceUnavailableReason(
     LocalAiDiskShortfall DiskShortfall = LocalAiDiskShortfall.None)
 {
     public LocalAiDiskShortage? DiskShortage { get; init; }
+
+    /// <summary>The GPU-memory message; an installed model or RTX Spark was compared with the GPU's total.</summary>
+    public string InsufficientGpuMemoryResourceKey { get; init; } = "LocalAi_Reason_InsufficientGpuMemory";
 
     /// <summary>
     /// The resource key for the disk-space message: it names the one volume that is short
@@ -83,7 +86,7 @@ public static class LocalInferenceEligibilityDiagnostics
             kind,
             eligibility.Plan?.Model.DisplayName,
             ToGigabytes(eligibility.RequiredTotalMemoryBytes),
-            eligibility.DetectedTotalMemoryBytes is { } detected ? ToGigabytes(detected) : null,
+            eligibility.UsableMemoryBytes is { } usable ? ToGigabytes(usable) : null,
             eligibility.SelectedGpu?.DriverVersion,
             LocalInferenceEligibility.MinimumNvidiaDriverVersion.ToString(),
             ToGigabytes(eligibility.RequiredSystemMemoryBytes),
@@ -91,6 +94,9 @@ public static class LocalInferenceEligibilityDiagnostics
             eligibility.DiskShortfall)
         {
             DiskShortage = eligibility.DiskShortage,
+            InsufficientGpuMemoryResourceKey = eligibility.ComparedWithTotal
+                ? "LocalAi_Reason_InsufficientGpuMemory_Total"
+                : "LocalAi_Reason_InsufficientGpuMemory",
         };
     }
 

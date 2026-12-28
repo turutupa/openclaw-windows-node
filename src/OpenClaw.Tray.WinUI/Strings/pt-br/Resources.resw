@@ -6446,7 +6446,7 @@ Abrir Canais no painel web.</value>
   <data name="LocalAiPage_CustomModelBoxField.PlaceholderText" xml:space="preserve"><value>proprietário/repositório, proprietário/repositório:Q4_K_M ou um link huggingface.co</value></data>
   <data name="LocalAiPage_CustomModelHint.Text" xml:space="preserve"><value>Somente modelos GGUF públicos em um único arquivo. Quando preenchido, é usado no lugar da seleção acima.</value></data>
   <data name="LocalAiPage_FitWarning.Title" xml:space="preserve"><value>Este modelo pode não caber</value></data>
-  <data name="LocalAiPage_FitWarningFormat" xml:space="preserve"><value>Ele precisa de cerca de {0:F1} GB de memória de GPU e {1} tem {2:F1} GB. Ele pode não iniciar ou ficar lento.</value></data>
+  <data name="LocalAiPage_FitWarningFormat" xml:space="preserve"><value>Ele precisa de cerca de {0:F1} GB de memória de GPU e {1} tem {2:F1} GB utilizáveis. Ele pode não iniciar ou ficar lento.</value></data>
   <data name="LocalAiPage_ForceApplyButton.Content" xml:space="preserve"><value>Trocar mesmo assim</value></data>
   <data name="LocalAiPage_ApplyModelButton.Content" xml:space="preserve"><value>Trocar modelo</value></data>
   <data name="LocalAiPage_CancelModelSwitchButton.Content" xml:space="preserve"><value>Cancelar</value></data>
@@ -6525,7 +6525,8 @@ Abrir Canais no painel web.</value>
   <data name="LocalAi_Reason_Generic" xml:space="preserve"><value>O OpenClaw não conseguiu verificar os requisitos da IA local neste sistema.</value></data>
   <data name="LocalAi_Reason_GigabytesFormat" xml:space="preserve"><value>{0:0.#} GiB</value></data>
   <data name="LocalAi_Reason_HardwareFactsIncomplete" xml:space="preserve"><value>O OpenClaw não conseguiu ler um identificador estável, a memória, o driver ou a capacidade CUDA da GPU NVIDIA.</value></data>
-  <data name="LocalAi_Reason_InsufficientGpuMemory" xml:space="preserve"><value>{0} requer {1} de memória da GPU para pesos do modelo, cache KV e espaço de trabalho do runtime. O OpenClaw detectou {2}.</value></data>
+  <data name="LocalAi_Reason_InsufficientGpuMemory" xml:space="preserve"><value>{0} requer {1} de memória da GPU para pesos do modelo, cache KV e espaço de trabalho do runtime. Esta GPU tem {2} utilizáveis.</value></data>
+  <data name="LocalAi_Reason_InsufficientGpuMemory_Total" xml:space="preserve"><value>{0} requer {1} de memória da GPU para pesos do modelo, cache KV e espaço de trabalho do runtime. Esta GPU tem {2} no total.</value></data>
   <data name="LocalAi_Reason_NoNvidiaGpu" xml:space="preserve"><value>Esta instalação gerenciada requer uma GPU NVIDIA compatível e seu driver. Intel Arc e outras GPUs que não sejam NVIDIA não são compatíveis com esta instalação. Se este computador também tiver uma GPU NVIDIA, verifique o driver e tente configurar novamente.</value></data>
   <data name="LocalAi_Reason_RuntimeUnavailable" xml:space="preserve"><value>Esta versão da IA local não inclui um runtime nativo do llama-server para a arquitetura Windows detectada.</value></data>
   <data name="LocalAi_Reason_UnknownDriverVersion" xml:space="preserve"><value>desconhecida</value></data>
@@ -6804,7 +6805,8 @@ Abrir Canais no painel web.</value>
   <data name="Onboarding_V2_WslInspectFailure" xml:space="preserve"><value>Não foi possível inspecionar o WSL</value></data>
   <data name="Onboarding_V2_Recommended" xml:space="preserve"><value>Recomendado</value></data>
   <data name="Onboarding_V2_ModelNotQualified" xml:space="preserve"><value>Este modelo não é qualificado para o hardware detectado.</value></data>
-  <data name="Onboarding_V2_HardwareMemory" xml:space="preserve"><value>{0} necessários. {1} visíveis para CUDA em {2}.</value></data>
+  <data name="Onboarding_V2_HardwareMemory" xml:space="preserve"><value>{0} necessários. {1} utilizáveis em {2}.</value></data>
+  <data name="Onboarding_V2_HardwareMemory_Total" xml:space="preserve"><value>{0} necessários. {1} no total em {2}.</value></data>
   <data name="Onboarding_V2_EngineDownload" xml:space="preserve"><value>llama-server para Windows. Download verificado de {0}. Carrega na primeira solicitação.</value></data>
   <data name="Onboarding_V2_ModelDownload" xml:space="preserve"><value>{0}, {1} do Hugging Face</value></data>
   <data name="Onboarding_V2_Tokens" xml:space="preserve"><value>{0:N0} tokens</value></data>

@@ -1,6 +1,6 @@
 // <summary>
 // Evaluates whether a pinned local inference plan fits the observed hardware and runtime prerequisites.
-// Stable total memory chooses capacity while free memory only reports launch readiness, never a new model.
+// New picks are sized against usable GPU memory, installed plans and RTX Spark against total memory.
 // Usage:
 //   LocalInferenceEligibilityResult result = LocalInferenceEligibility.Evaluate(hardware, requestedModelId);
 //   if (result.CanInstall) Install(result.Plan!);
@@ -31,6 +31,7 @@ public enum LocalInferenceEligibilityFailureCode
 }
 
 /// <summary>Reports eligibility, the selected plan when available, and capacity evidence for presentation.</summary>
+/// <param name="UsableMemoryBytes">The GPU memory the requirement was compared with.</param>
 public sealed record LocalInferenceEligibilityResult(
     LocalInferenceEligibilityStatus Status,
     LocalInferenceEligibilityFailureCode FailureCode,
@@ -38,7 +39,7 @@ public sealed record LocalInferenceEligibilityResult(
     LocalInferencePlan? Plan,
     GpuInfo? SelectedGpu,
     long RequiredTotalMemoryBytes,
-    long? DetectedTotalMemoryBytes,
+    long? UsableMemoryBytes,
     long RequiredFreeMemoryBytes,
     long? AvailableFreeMemoryBytes,
     long RequiredSystemMemoryBytes = 0,
@@ -49,6 +50,9 @@ public sealed record LocalInferenceEligibilityResult(
 {
     /// <summary>Per-destination requirements for a disk refusal, including unequal split floors.</summary>
     public LocalAiDiskShortage? DiskShortage { get; init; }
+
+    /// <summary>True for an installed plan or RTX Spark: <see cref="UsableMemoryBytes"/> then holds the GPU's total.</summary>
+    public bool ComparedWithTotal { get; init; }
 
     public bool CanInstall => Status is
         LocalInferenceEligibilityStatus.Eligible or
@@ -86,7 +90,7 @@ public static class LocalInferenceEligibility
     /// configured model, so once a model is configured this reports on that model: a
     /// selection that still passes the full capacity fit-test is retained, and one that does
     /// not carries its own failure (unknown model, or the model name with its required and
-    /// detected memory) rather than the SKU's generic no-recommendation reason. With no model
+    /// usable memory) rather than the SKU's generic no-recommendation reason. With no model
     /// configured, the device result stands and fresh setup is unchanged.
     /// </remarks>
     public static LocalInferenceEligibilityResult EvaluateForConfiguredAvailability(
@@ -204,12 +208,14 @@ public static class LocalInferenceEligibility
             ? hardware.NvidiaGpus.Where(gpu => string.Equals(gpu.StableId, boundId, StringComparison.Ordinal))
             : hardware.NvidiaGpus;
         CandidateAssessment? selected = candidateGpus
-            .Select(gpu => Assess(hardware, gpu, plan, requiredMemoryBytes))
+            .Select(gpu => Assess(hardware, gpu, plan, requiredMemoryBytes, installed))
+            // The raw free reading ranks the cards, not usable memory: a card whose reading covers the
+            // requirement always precedes one whose reading does not, so an idle card beats a larger busy one.
             .OrderBy(candidate => StatusRank(candidate.Status))
             .ThenBy(candidate => DefinitivenessRank(candidate.FailureCode))
             .ThenByDescending(candidate => candidate.FreeMemoryBytes.HasValue)
             .ThenByDescending(candidate => candidate.FreeMemoryBytes ?? long.MinValue)
-            .ThenByDescending(candidate => candidate.TotalMemoryBytes)
+            .ThenByDescending(candidate => LocalInferenceQualificationPolicy.GetEffectiveTotalMemoryBytes(candidate.Gpu))
             .ThenBy(candidate => candidate.Gpu.StableId ?? string.Empty, StringComparer.Ordinal)
             .ThenBy(candidate => candidate.Gpu.Name, StringComparer.Ordinal)
             .FirstOrDefault();
@@ -231,7 +237,7 @@ public static class LocalInferenceEligibility
             plan,
             selected.Gpu,
             requiredMemoryBytes,
-            selected.TotalMemoryBytes > 0 ? selected.TotalMemoryBytes : null,
+            selected.CapacityBytes > 0 ? selected.CapacityBytes : null,
             requiredMemoryBytes,
             selected.FreeMemoryBytes,
             managedProfile.MinimumSystemMemoryBytes,
@@ -240,6 +246,7 @@ public static class LocalInferenceEligibility
             installed ? hardware.LocalAiDiskSpace?.AvailableBytes : managedProfile.AvailableDiskBytes(hardware),
             shortfall)
         {
+            ComparedWithTotal = installed || selected.Gpu.IsRtxSpark,
             DiskShortage = resourcesBlocked && resourceFailure == LocalInferenceEligibilityFailureCode.InsufficientDiskSpace
                 ? shortfall switch
                 {
@@ -264,7 +271,7 @@ public static class LocalInferenceEligibility
             null,
             selectedGpu,
             0,
-            selectedGpu is null ? null : LocalInferenceQualificationPolicy.GetEffectiveTotalMemoryBytes(selectedGpu),
+            selectedGpu is null ? null : LocalInferenceQualificationPolicy.GetUsableMemoryBytes(selectedGpu),
             0,
             selectedGpu is null ? null : LocalInferenceQualificationPolicy.GetEffectiveFreeMemoryBytes(selectedGpu));
 
@@ -272,10 +279,11 @@ public static class LocalInferenceEligibility
         HostHardwareInfo hardware,
         GpuInfo gpu,
         LocalInferencePlan plan,
-        long requiredMemoryBytes)
+        long requiredMemoryBytes,
+        bool installed)
     {
         LlamaRuntimeVariant runtime = plan.Runtime;
-        long totalMemoryBytes = LocalInferenceQualificationPolicy.GetEffectiveTotalMemoryBytes(gpu);
+        long capacityBytes = LocalInferenceQualificationPolicy.GetCapacityBytes(gpu, installed);
         long? freeMemoryBytes = LocalInferenceQualificationPolicy.GetCurrentFreeMemoryBytes(hardware, gpu, plan.Model);
         bool isBolt = LocalInferenceQualificationPolicy.IsNemotronBolt(plan.Model);
         if (!LocalInferenceQualificationPolicy.HasCompleteFacts(gpu) ||
@@ -285,7 +293,7 @@ public static class LocalInferenceEligibility
             return UnsupportedCandidate(
                 gpu,
                 LocalInferenceEligibilityFailureCode.HardwareFactsIncomplete,
-                totalMemoryBytes,
+                capacityBytes,
                 freeMemoryBytes);
         }
 
@@ -294,7 +302,7 @@ public static class LocalInferenceEligibility
             return UnsupportedCandidate(
                 gpu,
                 LocalInferenceEligibilityFailureCode.ModelNotQualifiedForDevice,
-                totalMemoryBytes,
+                capacityBytes,
                 freeMemoryBytes);
         }
 
@@ -303,41 +311,43 @@ public static class LocalInferenceEligibility
             return UnsupportedCandidate(
                 gpu,
                 LocalInferenceEligibilityFailureCode.CudaCapabilityTooLow,
-                totalMemoryBytes,
+                capacityBytes,
                 freeMemoryBytes);
         }
 
-        if (totalMemoryBytes < requiredMemoryBytes)
+        if (capacityBytes < requiredMemoryBytes)
         {
             return UnsupportedCandidate(
                 gpu,
                 LocalInferenceEligibilityFailureCode.InsufficientGpuMemory,
-                totalMemoryBytes,
+                capacityBytes,
                 freeMemoryBytes);
         }
 
+        // CUDA's free reading does not see other programs on a discrete Windows card, so only
+        // RTX Spark can be reported busy.
         LocalInferenceEligibilityStatus status =
-            freeMemoryBytes is not null && freeMemoryBytes < requiredMemoryBytes
+            gpu.IsRtxSpark && freeMemoryBytes is not null && freeMemoryBytes < requiredMemoryBytes
                 ? LocalInferenceEligibilityStatus.EligibleButBusy
                 : LocalInferenceEligibilityStatus.Eligible;
         return new CandidateAssessment(
             gpu,
             status,
             LocalInferenceEligibilityFailureCode.None,
-            totalMemoryBytes,
+            capacityBytes,
             freeMemoryBytes);
     }
 
     private static CandidateAssessment UnsupportedCandidate(
         GpuInfo gpu,
         LocalInferenceEligibilityFailureCode failureCode,
-        long totalMemoryBytes,
+        long capacityBytes,
         long? freeMemoryBytes) =>
         new(
             gpu,
             LocalInferenceEligibilityStatus.Unsupported,
             failureCode,
-            totalMemoryBytes,
+            capacityBytes,
             freeMemoryBytes);
 
     private static int StatusRank(LocalInferenceEligibilityStatus status) => status switch
@@ -360,6 +370,6 @@ public static class LocalInferenceEligibility
         GpuInfo Gpu,
         LocalInferenceEligibilityStatus Status,
         LocalInferenceEligibilityFailureCode FailureCode,
-        long TotalMemoryBytes,
+        long CapacityBytes,
         long? FreeMemoryBytes);
 }

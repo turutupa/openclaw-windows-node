@@ -186,8 +186,8 @@ public sealed class LocalAiConfig
     [JsonIgnore]
     internal string? InstalledReceiptModelId { get; set; }
     /// <summary>
-    /// Runtime-only recorded plan for a pinned recovery whose model the catalog cannot
-    /// re-derive (Bolt's fixed tiers, custom Hugging Face models).
+    /// Runtime-only recorded plan of the installed model, which setup keeps. It applies only
+    /// while <see cref="SelectedModelId"/> names that model.
     /// </summary>
     [JsonIgnore]
     internal OpenClaw.Shared.Inference.Catalog.LocalInferencePlan? PinnedPlan { get; set; }

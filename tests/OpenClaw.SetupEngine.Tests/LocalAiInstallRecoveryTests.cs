@@ -1731,7 +1731,7 @@ public sealed class LocalAiInstallRecoveryTests
             plan,
             new GpuInfo(GpuVendor.Nvidia, "Test GPU", StableId: "GPU-0"),
             RequiredTotalMemoryBytes: 0,
-            DetectedTotalMemoryBytes: 0,
+            UsableMemoryBytes: 0,
             RequiredFreeMemoryBytes: 0,
             AvailableFreeMemoryBytes: 0);
         int runtimeDownloads = 0;
@@ -1944,7 +1944,7 @@ public sealed class LocalAiInstallRecoveryTests
             plan,
             new GpuInfo(GpuVendor.Nvidia, "Test GPU", StableId: gpuId),
             RequiredTotalMemoryBytes: 0,
-            DetectedTotalMemoryBytes: 0,
+            UsableMemoryBytes: 0,
             RequiredFreeMemoryBytes: 0,
             AvailableFreeMemoryBytes: 0);
         var step = new ReconcileLocalAiInstallationStep(new LocalAiInstallReconciler(
@@ -1985,7 +1985,7 @@ public sealed class LocalAiInstallRecoveryTests
             plan,
             new GpuInfo(GpuVendor.Nvidia, "Test GPU", StableId: gpuId),
             RequiredTotalMemoryBytes: 0,
-            DetectedTotalMemoryBytes: 0,
+            UsableMemoryBytes: 0,
             RequiredFreeMemoryBytes: 0,
             AvailableFreeMemoryBytes: 0);
         var pipeline = new SetupPipeline(

@@ -314,6 +314,9 @@ public static class LocalInferenceSelector
 
 internal static class LocalInferenceQualificationPolicy
 {
+    private const long UnusableMemoryBaseBytes = 1024L * 1024 * 1024;
+    private const long UnusableMemoryDivisor = 40; // 2.5%
+
     public static bool IsNemotronBolt(LocalModelInfo model) =>
         string.Equals(model.Id, LocalModelCatalog.NemotronBoltModelId, StringComparison.OrdinalIgnoreCase);
 
@@ -409,6 +412,26 @@ internal static class LocalInferenceQualificationPolicy
 
     public static long? GetEffectiveFreeMemoryBytes(GpuInfo gpu) =>
         gpu.FreeGpuVisibleMemoryBytes is >= 0 ? gpu.FreeGpuVisibleMemoryBytes.Value : null;
+
+    /// <summary>The GPU memory a new model may be sized against.</summary>
+    public static long GetUsableMemoryBytes(GpuInfo gpu)
+    {
+        long total = GetEffectiveTotalMemoryBytes(gpu);
+        if (gpu.IsRtxSpark)
+            return total;
+
+        // Windows keeps about 1 GiB plus 2-3% of a discrete card from any one CUDA process. An idle
+        // card's free reading is that limit; the floor stands in when it is missing or the card is in use.
+        long floor = total - (UnusableMemoryBaseBytes + total / UnusableMemoryDivisor);
+        return Math.Min(total, Math.Max(floor, GetEffectiveFreeMemoryBytes(gpu) ?? 0));
+    }
+
+    /// <summary>
+    /// The memory a plan is checked against: usable memory for a new pick, total memory for an
+    /// installed plan so a rule change never invalidates it.
+    /// </summary>
+    public static long GetCapacityBytes(GpuInfo gpu, bool installed) =>
+        installed ? GetEffectiveTotalMemoryBytes(gpu) : GetUsableMemoryBytes(gpu);
 
     private static bool IsStableGpuId(string? value) =>
         !string.IsNullOrWhiteSpace(value) &&

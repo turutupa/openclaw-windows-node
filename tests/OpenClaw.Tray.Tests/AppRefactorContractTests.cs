@@ -1812,7 +1812,7 @@ public sealed class AppRefactorContractTests
         var resources = File.ReadAllText(Path.Combine(root, "src", "OpenClaw.Tray.WinUI", "Strings", "en-us", "Resources.resw"));
 
         Assert.Contains("eligibility.RequiredTotalMemoryBytes", diagnostics);
-        Assert.Contains("eligibility.DetectedTotalMemoryBytes", diagnostics);
+        Assert.Contains("eligibility.UsableMemoryBytes", diagnostics);
         Assert.Contains("model weights, KV cache, and runtime workspace", resources);
         Assert.Contains("SetupReviewSummaryBuilder.DisplayModelName(model)", source);
         Assert.Contains("Onboarding_V2_Recommended", source);

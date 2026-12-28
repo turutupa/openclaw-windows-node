@@ -586,7 +586,7 @@ public static partial class LocalModelCatalog
                 SupportsVision: false,
                 RecommendationPriority: 100,
                 RuntimeFamily: BonsaiRuntimeCatalog.Family,
-                MinimumSystemMemoryBytes: 16L * 1024 * 1024 * 1024,
+                MinimumSystemMemoryBytes: 15L * 1024 * 1024 * 1024,
                 MinimumFreeDiskBytes: 8L * 1024 * 1024 * 1024),
             CreateNemotronBolt(),
             CreateInkling2MiniIq3Xxs(),
@@ -690,7 +690,7 @@ public static partial class LocalModelCatalog
                 model.Id == Bonsai2ModelId
                     ? [new LocalInferenceRunProfile("ctx-8192-f16", 8192,
                         KvCachePrecision.F16, KvCachePrecision.F16, KvCachePrecision.F16, KvCachePrecision.F16,
-                        1536L * 1024 * 1024)]
+                        704L * 1024 * 1024)]
                     : string.Equals(model.Id, Qwen35B_Q4KSModelId, StringComparison.Ordinal)
                     ? CreateRtxSpark48GbProfiles(model)
                     : string.Equals(model.Id, NemotronBoltModelId, StringComparison.Ordinal)
@@ -939,9 +939,9 @@ public static partial class LocalModelCatalog
     // the Q4_0 MTP head, the 2,048-token micro-batch and the vision projector loaded: each
     // context filled to within 8,192 tokens, then an image request. Each reserve keeps at
     // least half a GiB above that peak. A 32 GB card runs 196,608 tokens, NVIDIA's RTX 5090
-    // recipe. The 262,144 reserve is larger than its measurement needs, on purpose: tiers
-    // are picked by total memory, and 262,144 would fit a 32 GB card's total but not the
-    // memory Windows leaves free on it. The 196K and 262K Q8_0 tiers are left out.
+    // recipe. The 262,144 reserve is larger than its measurement needs, on purpose: it keeps
+    // the need above a 32 GB card's total, because the measured peak is more than Windows
+    // lets one app use there. The 196K and 262K Q8_0 tiers are left out.
     private static LocalInferenceRunProfile[] CreateQwen4Profiles(LocalModelInfo model) =>
     [
         Profile(model, NativeContextTokens, KvCachePrecision.F16, 13L * 512 * 1024 * 1024),

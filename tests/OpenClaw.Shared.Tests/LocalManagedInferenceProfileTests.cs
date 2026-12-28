@@ -6,19 +6,109 @@ namespace OpenClaw.Shared.Tests;
 
 public sealed class LocalManagedInferenceProfileTests
 {
-    private const long GiB = 1024L * 1024 * 1024;
+    private const long MiB = 1024L * 1024;
+    private const long GiB = 1024L * MiB;
 
     [Fact]
     public void EightGiB_SelectsPairedLowMemoryProfile()
     {
-        var result = LocalInferenceEligibility.Evaluate(Hardware(8));
+        // Windows reports slightly less than 16 GiB of system RAM on a 16 GB PC.
+        var result = LocalInferenceEligibility.Evaluate(Hardware(8, ram: 15));
         Assert.True(result.CanInstall);
         Assert.Equal(LocalModelCatalog.Bonsai2ModelId, result.Plan!.Model.Id);
         Assert.Equal(BonsaiRuntimeCatalog.X64, result.Plan.Runtime);
         Assert.Equal(8192, result.Plan.Profile.ContextTokens);
-        Assert.InRange(result.RequiredTotalMemoryBytes, 7 * GiB, 8 * GiB);
+        Assert.Equal(7_221_717_344L, result.RequiredTotalMemoryBytes);
         Assert.Equal(SpeculativeDecodingMode.None, result.Plan.Model.Recipe.SpeculativeDecoding);
         Assert.NotNull(LocalInferenceProfileRecommendation.From(result));
+    }
+
+    /// <summary>
+    /// CUDA total and free memory read on idle Windows cards. The free reading, a low reading and a
+    /// missing one must all give the card the same default.
+    /// </summary>
+    [Theory]
+    [InlineData("RTX 5060 Laptop", 8_150, 7_043, LocalModelCatalog.Bonsai2ModelId, "ctx-8192-f16")]
+    [InlineData("RTX 4060", 8_187, 7_107, LocalModelCatalog.Bonsai2ModelId, "ctx-8192-f16")]
+    [InlineData("RTX PRO 3000 Laptop", 12_227, 11_042, LocalModelCatalog.Bonsai2ModelId, "ctx-8192-f16")]
+    [InlineData("RTX 3060", 12_287, 11_245, LocalModelCatalog.Bonsai2ModelId, "ctx-8192-f16")]
+    [InlineData("RTX 5060 Ti", 16_310, 15_042, LocalModelCatalog.Inkling2MiniIq3XxsModelId, "ctx-65536-q8_0")]
+    [InlineData("RTX 4090 Laptop", 16_375, 15_046, LocalModelCatalog.Inkling2MiniIq3XxsModelId, "ctx-65536-q8_0")]
+    [InlineData("RTX 4090 with ECC", 23_028, 21_501, LocalModelCatalog.Inkling2MiniQ4KXlModelId, "ctx-65536-q8_0")]
+    [InlineData("RTX 4090", 24_563, 23_036, LocalModelCatalog.Inkling2MiniQ4KXlModelId, "ctx-131072-q8_0")]
+    [InlineData("RTX 3090", 24_575, 23_336, LocalModelCatalog.Inkling2MiniQ4KXlModelId, "ctx-131072-q8_0")]
+    [InlineData("RTX 5090", 32_606, 30_841, LocalModelCatalog.Qwen4_35BModelId, "ctx-196608-f16")]
+    public void RealCards_GetTheDefaultTheirUsableMemoryHolds(
+        string name, long totalMiB, long freeMiB, string expectedModel, string expectedProfile)
+    {
+        long total = totalMiB * MiB;
+        long floor = total - GiB - total / 40;
+        foreach ((long? free, long usable) in new (long?, long)[]
+            { (freeMiB * MiB, freeMiB * MiB), (512 * MiB, floor), (null, floor), (total + MiB, total) })
+        {
+            var result = LocalInferenceEligibility.Evaluate(Card(name, total, free));
+            Assert.Equal(LocalInferenceEligibilityStatus.Eligible, result.Status);
+            Assert.Equal(usable, result.UsableMemoryBytes);
+            Assert.InRange(result.RequiredTotalMemoryBytes, 1, usable);
+            if (usable == total)
+                continue; // Not a real reading: it only proves the cap.
+            Assert.Equal(expectedModel, result.Plan!.Model.Id);
+            Assert.Equal(expectedProfile, result.Plan.Profile.Id);
+        }
+    }
+
+    [Fact]
+    public void InstalledModel_StaysQualifiedWhereANewPickNoLongerFits()
+    {
+        const string modelId = LocalModelCatalog.Qwen4_35B_Iq4XsModelId;
+        var hardware = Card("RTX 4090", 24_563 * MiB, 23_036 * MiB);
+
+        var fresh = LocalInferenceEligibility.Evaluate(hardware, modelId);
+        Assert.Equal(LocalInferenceEligibilityFailureCode.InsufficientGpuMemory, fresh.FailureCode);
+        Assert.Equal(23_036 * MiB, fresh.UsableMemoryBytes);
+        Assert.Equal("LocalAi_Reason_InsufficientGpuMemory",
+            LocalInferenceEligibilityDiagnostics.GetUnavailableReason(fresh).InsufficientGpuMemoryResourceKey);
+        // The message must not call the card's total "usable".
+        var tooLarge = LocalInferenceEligibility.EvaluateInstalled(Card("RTX 5060 Ti", 16_310 * MiB, 15_042 * MiB), modelId);
+        Assert.Equal(16_310 * MiB, tooLarge.UsableMemoryBytes);
+        Assert.Equal("LocalAi_Reason_InsufficientGpuMemory_Total",
+            LocalInferenceEligibilityDiagnostics.GetUnavailableReason(tooLarge).InsufficientGpuMemoryResourceKey);
+        // RTX Spark compares a new pick with total memory too.
+        var spark = LocalInferenceEligibility.Evaluate(Card("NVIDIA RTX Spark N1X", 12 * GiB, 11 * GiB), modelId);
+        Assert.Equal(LocalInferenceEligibilityFailureCode.InsufficientGpuMemory, spark.FailureCode);
+        Assert.Equal(12 * GiB, spark.UsableMemoryBytes);
+        Assert.Equal("LocalAi_Reason_InsufficientGpuMemory_Total",
+            LocalInferenceEligibilityDiagnostics.GetUnavailableReason(spark).InsufficientGpuMemoryResourceKey);
+
+        var installed= LocalInferenceEligibility.EvaluateInstalled(hardware, modelId);
+        foreach (var result in new[] { installed, LocalInferenceEligibility.EvaluateRecordedProfile(hardware, installed.Plan!) })
+        {
+            Assert.Equal(LocalInferenceEligibilityStatus.Eligible, result.Status);
+            Assert.Equal(24_563 * MiB, result.UsableMemoryBytes);
+        }
+
+        // An installed model also keeps the larger profile that total memory gave it.
+        Assert.Equal("ctx-65536-f16", LocalInferenceEligibility.EvaluateInstalled(
+            hardware, LocalModelCatalog.Qwen38_27BModelId).Plan!.Profile.Id);
+        Assert.Equal("ctx-65536-q8_0", LocalInferenceEligibility.Evaluate(
+            hardware, LocalModelCatalog.Qwen38_27BModelId).Plan!.Profile.Id);
+
+        // The repair picker evaluates only the installed model this way, so it stays in the list.
+        Assert.DoesNotContain(LocalInferenceEligibility.OfferedPlans(
+            hardware, id => LocalInferenceEligibility.Evaluate(hardware, id), modelId), plan => plan.Model.Id == modelId);
+        Assert.Contains(LocalInferenceEligibility.OfferedPlans(hardware, id => id == modelId
+            ? LocalInferenceEligibility.EvaluateInstalled(hardware, id)
+            : LocalInferenceEligibility.Evaluate(hardware, id), modelId), plan => plan.Model.Id == modelId);
+    }
+
+    [Fact]
+    public void MultipleGpus_PreferTheIdleCardOverALargerBusyOne()
+    {
+        var busy = Card("RTX 5090", 32_606 * MiB, 2_000 * MiB).Gpus[0] with { StableId = "GPU-busy" };
+        var idle = Card("RTX 5060 Ti", 16_310 * MiB, 15_042 * MiB);
+        var result = LocalInferenceEligibility.Evaluate(
+            idle with { Gpus = [busy, idle.Gpus[0]] }, LocalModelCatalog.Bonsai2ModelId);
+        Assert.Equal("RTX 5060 Ti", result.SelectedGpu!.Name);
     }
 
     [Fact]
@@ -35,13 +125,13 @@ public sealed class LocalManagedInferenceProfileTests
     public void BusyGpu_DoesNotDowngradeProfile()
     {
         var result = LocalInferenceEligibility.Evaluate(Hardware(8, freeVram: 1));
-        Assert.Equal(LocalInferenceEligibilityStatus.EligibleButBusy, result.Status);
+        Assert.Equal(LocalInferenceEligibilityStatus.Eligible, result.Status);
         Assert.Equal(LocalModelCatalog.Bonsai2ModelId, result.Plan!.Model.Id);
     }
 
     [Theory]
     [InlineData(6, 32, 20, LocalInferenceEligibilityFailureCode.InsufficientGpuMemory)]
-    [InlineData(8, 8, 20, LocalInferenceEligibilityFailureCode.InsufficientSystemMemory)]
+    [InlineData(8, 14, 20, LocalInferenceEligibilityFailureCode.InsufficientSystemMemory)]
     [InlineData(8, 32, 4, LocalInferenceEligibilityFailureCode.InsufficientDiskSpace)]
     public void NoCandidateFits_ReportsLimitingResource(int vram, int ram, int disk,
         LocalInferenceEligibilityFailureCode expected)
@@ -123,6 +213,11 @@ public sealed class LocalManagedInferenceProfileTests
         Assert.True(LocalInferenceEligibility.EvaluateForConfiguredAvailability(
             hardware, LocalModelCatalog.Bonsai2ModelId, hasInstalledReceipt: true).CanInstall);
     }
+
+    private static HostHardwareInfo Card(string name, long total, long? free) =>
+        new(RuntimeArchitecture.X64, 64 * GiB, 48 * GiB,
+            [new GpuInfo(GpuVendor.Nvidia, name, total, free, CudaMajorVersion: 13, StableId: "GPU-card")],
+            false, new(500 * GiB, 500 * GiB, true));
 
     internal static HostHardwareInfo Hardware(int vram, int ram = 32, int disk = 20, int? freeVram = null) =>
         new(RuntimeArchitecture.X64, ram * GiB, ram * GiB,

@@ -209,7 +209,7 @@ public class LocalInferenceQualificationTests
 
         LocalInferenceEligibilityResult result = LocalInferenceEligibility.Evaluate(hardware);
         Assert.Equal(LocalInferenceEligibilityStatus.Eligible, result.Status);
-        Assert.Equal(46_332L * MiB, result.DetectedTotalMemoryBytes);
+        Assert.Equal(46_332L * MiB, result.UsableMemoryBytes);
         Assert.Equal(46_114L * MiB, result.AvailableFreeMemoryBytes);
     }
 
@@ -1050,12 +1050,15 @@ public class LocalInferenceQualificationTests
         Assert.Equal(listed, offered.Contains(LocalModelCatalog.Qwen4_35B_Iq4XsModelId));
     }
 
-    // The option never displaces the 24 GiB default, and an explicit request for it qualifies.
+    // The option never displaces the default of an idle RTX 3090, and an explicit request for it qualifies.
     [Fact]
-    public void Evaluate_Qwen4Iq4XsIsAnOptionOn24GiBCardsNotTheDefault()
+    public void Evaluate_Qwen4Iq4XsIsAnOptionOnAnRtx3090NotTheDefault()
     {
-        HostHardwareInfo hardware =
-            Hardware(RuntimeArchitecture.X64, Gpu("NVIDIA GeForce RTX 4090", "GPU-4090", totalGiB: 24, freeGiB: 24));
+        HostHardwareInfo hardware = Hardware(RuntimeArchitecture.X64,
+            Gpu("NVIDIA GeForce RTX 3090", "GPU-3090", totalGiB: 24, freeGiB: 23) with
+            {
+                GpuVisibleMemoryBytes = 24_575 * MiB, FreeGpuVisibleMemoryBytes = 23_336 * MiB,
+            });
 
         Assert.Equal(LocalModelCatalog.Inkling2MiniQ4KXlModelId,
             LocalInferenceEligibility.Evaluate(hardware).Plan?.Model.Id);
@@ -1113,7 +1116,7 @@ public class LocalInferenceQualificationTests
             Assert.Equal(testCase.ContextTokens, result.Plan?.Profile.ContextTokens);
             Assert.Equal(testCase.Precision, result.Plan?.Profile.KeyCachePrecision);
             Assert.Equal(testCase.RequiredBytes, result.RequiredTotalMemoryBytes);
-            Assert.Equal(testCase.TotalGiB * GiB, result.DetectedTotalMemoryBytes);
+            Assert.Equal(testCase.TotalGiB * GiB, result.UsableMemoryBytes);
             if (testCase.Status == LocalInferenceEligibilityStatus.Unsupported)
                 Assert.Equal(LocalInferenceEligibilityFailureCode.InsufficientGpuMemory, result.FailureCode);
         }
@@ -1182,7 +1185,7 @@ public class LocalInferenceQualificationTests
         // ARM64 is Inkling 2 Mini (UD-IQ3_XXS).
         Assert.Equal(LocalInferenceEligibilityStatus.Unsupported, result.Status);
         Assert.Equal(LocalModelCatalog.Inkling2MiniIq3XxsModelId, result.Plan?.Model.Id);
-        Assert.Equal(8 * GiB, result.DetectedTotalMemoryBytes);
+        Assert.Equal(8 * GiB, result.UsableMemoryBytes);
         Assert.Equal(8 * GiB, result.AvailableFreeMemoryBytes);
     }
 
@@ -1339,8 +1342,8 @@ public class LocalInferenceQualificationTests
         // 45 GiB (48.32e9) under-states what a real 48GB-SKU Spark reports through
         // cuMemGetInfo (48.72e9 measured), so a fit here is the conservative check that
         // keeps this test honest if the pinned figure above is ever raised.
-        Assert.NotNull(result.DetectedTotalMemoryBytes);
-        Assert.True(result.RequiredTotalMemoryBytes <= result.DetectedTotalMemoryBytes);
+        Assert.NotNull(result.UsableMemoryBytes);
+        Assert.True(result.RequiredTotalMemoryBytes <= result.UsableMemoryBytes);
     }
 
     [Theory]

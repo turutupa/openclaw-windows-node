@@ -75,10 +75,21 @@ make Local AI unavailable when another supported profile fits.
 
 `LocalManagedInferenceProfile` binds a model, its runtime family, launch recipe,
 GPU vendor and memory requirement, system RAM floor, and free-disk floor. NVIDIA
-CUDA facts determine GPU capacity. Free VRAM indicates a busy GPU and never
-causes an automatic model downgrade. Unknown required facts remain retryable.
-Existing installed receipts do not require download space again. Explicit model
-requests and installed receipts are not silently switched to another model.
+CUDA facts determine GPU capacity. A new pick on a discrete GPU must fit its
+usable memory: the larger of what CUDA reports free and the total minus 1 GiB
+and 2.5%, which is about what Windows keeps for itself. A busy GPU therefore
+never causes an automatic model downgrade. Installed models and RTX Spark are
+checked against total memory. Unknown required facts remain retryable.
+Existing installed receipts do not require download space again.
+
+Repair always keeps the installed model and its recorded profile, and reports
+the reason if they no longer qualify. Setup run again without a configured model
+starts on the installed catalog model while it still qualifies as installed, and
+on the recommended one otherwise. If the configured model cannot run on this PC,
+the setup screen selects the installed or recommended model instead, which the
+picker shows before anything is installed (Nemotron Bolt stays selected).
+Unattended setup stops with an error rather than switching a configured model.
+
 RTX Spark uses a per-SKU table instead, which recommends Qwen4 35B-A3B on the 48,
 64 and 128 GB SKUs and [Inkling 2 Mini](#inkling-2-mini-profiles) on the 32 GB
 SKU. The 64 and 128 GB SKUs run NVIDIA's RTX Spark recipe for Qwen4: 763,904
@@ -97,7 +108,8 @@ GGUF from Hugging Face: `owner/repo`, `owner/repo:Q4_K_M`,
 A custom reference is pinned to the commit revision and its Git LFS SHA-256 and
 size. Its block count, KV heads, head size, and trained context are read from
 the GGUF header, without downloading the weights. The same capacity rules then
-select catalog context tiers up to the trained context, with F16 before Q8_0. A
+select catalog context tiers up to the trained context, with F16 before Q8_0.
+Contexts of 32,768 tokens and below reserve 2 GiB for the runtime workspace. A
 custom model runs on the generic llama.cpp runtime with no speculative draft. It
 is stored as a schema-6 receipt that carries the recipe. When a model looks too
 large for GPU memory, the page asks before switching.
@@ -157,8 +169,8 @@ then filling each context:
 | 65,536, Q8_0 KV | 24,867 MiB | 25,574 MiB |
 
 An idle RTX 5090 reports about 30,930 MiB free of 32,607 MiB, so 196,608 tokens
-fit it. Profiles are picked by total memory, so the 262,144 requirement is kept
-above a 32 GB card's total: its measured peak is more than that card has free.
+fit it. The 262,144 requirement is kept above a 32 GB card's total, because its
+measured peak is more than that card has free.
 
 The download is about 34.6 GB, plus an 11 MB compatibility copy of the first
 split. Setup asks for 34 GiB free for the Hugging Face cache and about 2 GiB for the
@@ -177,15 +189,16 @@ projector, three draft tokens and backend sampling:
 
 - **Qwen4 35B-A3B (UD-Q4_K_M)**, the RTX PRO 6000 recipe, runs the model's full
   trained context of 1,048,576 tokens with F16 KV. It is the default on any GPU
-  with at least 60,802 MiB of total memory, and model pickers list it only
+  with at least 60,802 MiB of usable memory, and model pickers list it only
   there. Its measured peak on an RTX PRO 6000 is 59,970 MiB. Setup asks for
   58 GiB free when the runtime and cache share a volume; with less, the card
   takes the ggml-org recipe.
 - **Qwen4 35B-A3B (UD-IQ4_XS)**, the 24 GB GeForce RTX recipe, runs 93,184
   tokens with Q8_0 KV, batch 1,024 and micro-batch 512. It is an option on
-  24 GB GPUs, never a default, listed only where Q4_K_M does not qualify and
-  not on a 32 GB RTX Spark. It requires 23,279 MiB; its measured peak on an
-  RTX 3090 is 22,800 MiB. Setup asks for 52 GiB free on a shared volume.
+  24 GB GPUs with 23,279 MiB usable, such as an idle RTX 3090 but not an
+  RTX 4090. It is never a default, and is listed only where Q4_K_M does not
+  qualify and not on a 32 GB RTX Spark. Its measured peak on an RTX 3090 is
+  22,800 MiB. Setup asks for 52 GiB free on a shared volume.
 
 ## Inkling 2 Mini profiles
 
@@ -254,7 +267,8 @@ settings (Q8_0 KV, one context checkpoint), as GPU memory in use above idle
 
 So both reserves hold. The larger reserve keeps more room for a discrete GPU
 that also drives the display, so a 16 GB card runs 65,536 tokens, while the
-32 GB RTX Spark and 24 GB cards run 131,072.
+32 GB RTX Spark and 24 GB cards with ECC off run 131,072. ECC leaves an RTX 4090
+about 23,028 MiB in total, so it runs 65,536.
 
 Inkling 2 Mini runs on the same pinned llama.cpp runtime (b13171, CUDA 13.5) as
 the other standard models, with the same driver check (CUDA 13 support). NVIDIA's
@@ -268,16 +282,18 @@ speculative decoding or vision projector. Its output limit is 2,048 tokens in
 both the local server preset and Gateway provider definition. Other profiles
 retain their existing 8,192 output limit.
 
-The admission policy requires 16 GiB system RAM and 16 GiB free when the runtime
+The admission policy requires 15 GiB system RAM and 16 GiB free when the runtime
 and model cache share a volume, or 8 GiB on each separate volume. The two reserves
 cover the cached weights, a second compatibility copy, and runtime download/extraction.
 Disk shortages offer Recheck in setup and the Local AI page after freeing space.
 Existing installation repair does not require these download reserves. GPU accounting includes the 5,946,648,928-byte
-weights, 512 MiB KV cache, and a provisional 1.5 GiB workspace allowance, about
-7.54 GiB total. These are conservative product admission settings, not an
-upstream performance guarantee. Real RTX 4060 peak-memory, long-prompt, and
-complete tool-call round-trip proof remains required before removing the
-experimental designation. The 8K context limits conversation and tool history.
+weights, 512 MiB KV cache, and a 704 MiB workspace allowance, about
+6.73 GiB total (6,887 MiB). The measured peak on Windows x64 is 6,362 MiB, of
+which weights and KV cache are 6,183 MiB: a 12 GB laptop GPU, a 6,501-token
+prompt and 400 generated tokens. These are product admission settings, not an
+upstream performance guarantee. The profile was not run on a real 8 GB card:
+peak-memory, long-prompt, and complete tool-call round-trip proof on an RTX 4060
+remains required before removing the experimental designation. The 8K context limits conversation and tool history.
 There is no CPU, AMD, Vulkan, or Windows ARM64 Bonsai profile in this release.
 
 ### Verified sources (2026-10-12)

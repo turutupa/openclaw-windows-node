@@ -6481,7 +6481,7 @@ Open Channels in the web dashboard.</value>
   <data name="LocalAiPage_CustomModelBoxField.PlaceholderText" xml:space="preserve"><value>owner/repo, owner/repo:Q4_K_M, or a huggingface.co link</value></data>
   <data name="LocalAiPage_CustomModelHint.Text" xml:space="preserve"><value>Public, single-file GGUF models only. When this is filled in, it is used instead of the selection above.</value></data>
   <data name="LocalAiPage_FitWarning.Title" xml:space="preserve"><value>This model may not fit</value></data>
-  <data name="LocalAiPage_FitWarningFormat" xml:space="preserve"><value>It needs about {0:F1} GB of GPU memory and {1} has {2:F1} GB. It may fail to start or run slowly.</value></data>
+  <data name="LocalAiPage_FitWarningFormat" xml:space="preserve"><value>It needs about {0:F1} GB of GPU memory and {1} has {2:F1} GB usable. It may fail to start or run slowly.</value></data>
   <data name="LocalAiPage_ForceApplyButton.Content" xml:space="preserve"><value>Switch anyway</value></data>
   <data name="LocalAiPage_ApplyModelButton.Content" xml:space="preserve"><value>Switch model</value></data>
   <data name="LocalAiPage_CancelModelSwitchButton.Content" xml:space="preserve"><value>Cancel</value></data>
@@ -6572,7 +6572,8 @@ Open Channels in the web dashboard.</value>
   <data name="LocalAi_Reason_NoNvidiaGpu" xml:space="preserve"><value>This managed setup requires a compatible NVIDIA GPU and driver. Intel Arc and other non-NVIDIA GPUs are not supported by this setup. If this computer also has an NVIDIA GPU, check its driver and try setup again.</value></data>
   <data name="LocalAi_Reason_UnknownModel" xml:space="preserve"><value>The selected model is not available in this Local AI release.</value></data>
   <data name="LocalAi_Reason_HardwareFactsIncomplete" xml:space="preserve"><value>OpenClaw could not read all required GPU, system memory, or disk facts. Recheck to try again.</value></data>
-  <data name="LocalAi_Reason_InsufficientGpuMemory" xml:space="preserve"><value>{0} requires {1} of GPU memory for model weights, KV cache, and runtime workspace. OpenClaw detected {2}.</value></data>
+  <data name="LocalAi_Reason_InsufficientGpuMemory" xml:space="preserve"><value>{0} requires {1} of GPU memory for model weights, KV cache, and runtime workspace. This GPU has {2} usable.</value></data>
+  <data name="LocalAi_Reason_InsufficientGpuMemory_Total" xml:space="preserve"><value>{0} requires {1} of GPU memory for model weights, KV cache, and runtime workspace. This GPU has {2} in total.</value></data>
   <data name="LocalAi_Reason_DriverTooOld" xml:space="preserve"><value>NVIDIA driver {0} was detected. Local AI requires version {1} or newer.</value></data>
   <data name="LocalAi_Reason_CudaCapabilityTooLow" xml:space="preserve"><value>The NVIDIA driver does not provide CUDA 13 support. A separate CUDA Toolkit is not required.</value></data>
   <data name="LocalAi_Reason_Generic" xml:space="preserve"><value>OpenClaw could not verify the Local AI requirements on this system.</value></data>
@@ -6823,7 +6824,8 @@ Open Channels in the web dashboard.</value>
   <data name="Onboarding_V2_WslInspectFailure" xml:space="preserve"><value>Could not inspect WSL</value></data>
   <data name="Onboarding_V2_Recommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="Onboarding_V2_ModelNotQualified" xml:space="preserve"><value>This model is not qualified for the detected hardware.</value></data>
-  <data name="Onboarding_V2_HardwareMemory" xml:space="preserve"><value>{0} required. {1} CUDA-visible on {2}.</value></data>
+  <data name="Onboarding_V2_HardwareMemory" xml:space="preserve"><value>{0} required. {1} usable on {2}.</value></data>
+  <data name="Onboarding_V2_HardwareMemory_Total" xml:space="preserve"><value>{0} required. {1} in total on {2}.</value></data>
   <data name="Onboarding_V2_EngineDownload" xml:space="preserve"><value>llama-server for Windows. {0} verified download. Loads on first request.</value></data>
   <data name="Onboarding_V2_ModelDownload" xml:space="preserve"><value>{0}, {1} from Hugging Face</value></data>
   <data name="Onboarding_V2_Tokens" xml:space="preserve"><value>{0:N0} tokens</value></data>

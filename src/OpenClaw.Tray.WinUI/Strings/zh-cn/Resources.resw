@@ -6413,7 +6413,7 @@
   <data name="LocalAiPage_CustomModelBoxField.PlaceholderText" xml:space="preserve"><value>owner/repo、owner/repo:Q4_K_M 或 huggingface.co 链接</value></data>
   <data name="LocalAiPage_CustomModelHint.Text" xml:space="preserve"><value>仅支持公开的单文件 GGUF 模型。填写后将替代上方的选择。</value></data>
   <data name="LocalAiPage_FitWarning.Title" xml:space="preserve"><value>此模型可能无法装入</value></data>
-  <data name="LocalAiPage_FitWarningFormat" xml:space="preserve"><value>它需要约 {0:F1} GB GPU 内存，而 {1} 只有 {2:F1} GB。它可能无法启动或运行缓慢。</value></data>
+  <data name="LocalAiPage_FitWarningFormat" xml:space="preserve"><value>它需要约 {0:F1} GB GPU 内存，而 {1} 只有 {2:F1} GB 可用。它可能无法启动或运行缓慢。</value></data>
   <data name="LocalAiPage_ForceApplyButton.Content" xml:space="preserve"><value>仍然切换</value></data>
   <data name="LocalAiPage_ApplyModelButton.Content" xml:space="preserve"><value>切换模型</value></data>
   <data name="LocalAiPage_CancelModelSwitchButton.Content" xml:space="preserve"><value>取消</value></data>
@@ -6504,7 +6504,8 @@
   <data name="LocalAi_Reason_NoNvidiaGpu" xml:space="preserve"><value>此托管安装需要兼容的 NVIDIA GPU 及其驱动程序。此安装不支持 Intel Arc 和其他非 NVIDIA GPU。如果此计算机还配有 NVIDIA GPU，请检查其驱动程序，然后重试安装。</value></data>
   <data name="LocalAi_Reason_UnknownModel" xml:space="preserve"><value>所选模型在此本地 AI 版本中不可用。</value></data>
   <data name="LocalAi_Reason_HardwareFactsIncomplete" xml:space="preserve"><value>OpenClaw 无法读取稳定的 NVIDIA GPU 标识符、内存、驱动或 CUDA 能力。</value></data>
-  <data name="LocalAi_Reason_InsufficientGpuMemory" xml:space="preserve"><value>{0}需要 {1} 的 GPU 内存用于模型权重、KV 缓存和运行时工作区。OpenClaw 检测到 {2}。</value></data>
+  <data name="LocalAi_Reason_InsufficientGpuMemory" xml:space="preserve"><value>{0}需要 {1} 的 GPU 内存用于模型权重、KV 缓存和运行时工作区。此 GPU 可用 {2}。</value></data>
+  <data name="LocalAi_Reason_InsufficientGpuMemory_Total" xml:space="preserve"><value>{0}需要 {1} 的 GPU 内存用于模型权重、KV 缓存和运行时工作区。此 GPU 总共有 {2}。</value></data>
   <data name="LocalAi_Reason_DriverTooOld" xml:space="preserve"><value>检测到 NVIDIA 驱动 {0}。本地 AI 需要 {1} 或更高版本。</value></data>
   <data name="LocalAi_Reason_CudaCapabilityTooLow" xml:space="preserve"><value>NVIDIA 驱动不支持 CUDA 13。无需单独的 CUDA Toolkit。</value></data>
   <data name="LocalAi_Reason_Generic" xml:space="preserve"><value>OpenClaw 无法验证此系统上的本地 AI 要求。</value></data>
@@ -6755,7 +6756,8 @@
   <data name="Onboarding_V2_WslInspectFailure" xml:space="preserve"><value>无法检查 WSL</value></data>
   <data name="Onboarding_V2_Recommended" xml:space="preserve"><value>推荐</value></data>
   <data name="Onboarding_V2_ModelNotQualified" xml:space="preserve"><value>此模型不适用于检测到的硬件。</value></data>
-  <data name="Onboarding_V2_HardwareMemory" xml:space="preserve"><value>需要 {0}。{2} 上 CUDA 可见内存为 {1}。</value></data>
+  <data name="Onboarding_V2_HardwareMemory" xml:space="preserve"><value>需要 {0}。{2} 上可用内存为 {1}。</value></data>
+  <data name="Onboarding_V2_HardwareMemory_Total" xml:space="preserve"><value>需要 {0}。{2} 的总内存为 {1}。</value></data>
   <data name="Onboarding_V2_EngineDownload" xml:space="preserve"><value>Windows llama-server。{0} 已验证下载。首次请求时加载。</value></data>
   <data name="Onboarding_V2_ModelDownload" xml:space="preserve"><value>{0}，从 Hugging Face 下载 {1}</value></data>
   <data name="Onboarding_V2_Tokens" xml:space="preserve"><value>{0:N0} 个令牌</value></data>

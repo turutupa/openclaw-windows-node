@@ -396,7 +396,7 @@ public sealed class LocalAiModelSwitcher : ILocalAiModelSwitcher
             eligibility.SelectedGpu!.StableId!,
             eligibility.SelectedGpu.Name,
             eligibility.RequiredTotalMemoryBytes,
-            eligibility.DetectedTotalMemoryBytes,
+            eligibility.UsableMemoryBytes,
             requiresForce);
 
     private static LocalAiModelSwitchException Refusal(LocalInferenceEligibilityResult eligibility) =>
@@ -409,7 +409,7 @@ public sealed class LocalAiModelSwitcher : ILocalAiModelSwitcher
         LocalInferenceEligibilityFailureCode.CatalogSelectionFailed => "Local AI needs a supported NVIDIA GPU and runtime on this PC.",
         LocalInferenceEligibilityFailureCode.DriverTooOld => "Update the NVIDIA driver to use this model.",
         LocalInferenceEligibilityFailureCode.CudaCapabilityTooLow => "This GPU is too old for the Local AI runtime.",
-        LocalInferenceEligibilityFailureCode.InsufficientGpuMemory => "This model needs more GPU memory than this PC has.",
+        LocalInferenceEligibilityFailureCode.InsufficientGpuMemory => "This model needs more GPU memory than this PC can use.",
         LocalInferenceEligibilityFailureCode.InsufficientSystemMemory => "This model needs more system memory than this PC has.",
         LocalInferenceEligibilityFailureCode.InsufficientDiskSpace => "There is not enough free disk space for this model.",
         LocalInferenceEligibilityFailureCode.HardwareFactsIncomplete => "GPU details could not be read. Recheck and try again.",

@@ -75,9 +75,11 @@ public sealed class PreflightLocalAiHardwareStep : SetupStep
                 selectedModelId,
                 receiptModelId,
                 StringComparison.OrdinalIgnoreCase);
-        LocalInferenceEligibilityResult eligibility = requestsInstalled
-            ? LocalInferenceEligibility.EvaluateInstalled(hardware, selectedModelId!)
-            : LocalInferenceEligibility.Evaluate(hardware, selectedModelId);
+        LocalInferenceEligibilityResult eligibility = LocalInferenceEligibility.Evaluate(hardware, selectedModelId);
+        // Without its recorded plan (kept below), such as after a GPU change, the installed model is sized
+        // like a new pick. The installed rules only remain for a retired model or low disk space.
+        if (requestsInstalled && !eligibility.CanOffer)
+            eligibility = LocalInferenceEligibility.EvaluateInstalled(hardware, selectedModelId!);
         // A rerun that leaves the pick to setup, or names the installed model, keeps the installed
         // catalog model on its recorded profile and GPU while they still qualify here, so an upgrade
         // or a new GPU never reselects it or swaps it for a newer fresh default (#1595). Only a
@@ -203,7 +205,7 @@ public sealed class PreflightLocalAiHardwareStep : SetupStep
         }
     }
 
-    private static LocalInferencePlan WithCurrentRuntime(
+    internal static LocalInferencePlan WithCurrentRuntime(
         LocalInferencePlan recorded, LlamaRuntimeVariant runtime, string persistedGpuId) =>
         recorded with
         {

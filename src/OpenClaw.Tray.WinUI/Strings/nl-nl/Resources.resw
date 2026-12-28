@@ -6414,7 +6414,7 @@ Open Kanalen in het webdashboard.</value>
   <data name="LocalAiPage_CustomModelBoxField.PlaceholderText" xml:space="preserve"><value>eigenaar/repo, eigenaar/repo:Q4_K_M of een huggingface.co-link</value></data>
   <data name="LocalAiPage_CustomModelHint.Text" xml:space="preserve"><value>Alleen openbare GGUF-modellen in één bestand. Als dit is ingevuld, wordt het gebruikt in plaats van de selectie hierboven.</value></data>
   <data name="LocalAiPage_FitWarning.Title" xml:space="preserve"><value>Dit model past mogelijk niet</value></data>
-  <data name="LocalAiPage_FitWarningFormat" xml:space="preserve"><value>Het heeft ongeveer {0:F1} GB GPU-geheugen nodig en {1} heeft {2:F1} GB. Het start mogelijk niet of werkt traag.</value></data>
+  <data name="LocalAiPage_FitWarningFormat" xml:space="preserve"><value>Het heeft ongeveer {0:F1} GB GPU-geheugen nodig en {1} heeft {2:F1} GB bruikbaar. Het start mogelijk niet of werkt traag.</value></data>
   <data name="LocalAiPage_ForceApplyButton.Content" xml:space="preserve"><value>Toch wisselen</value></data>
   <data name="LocalAiPage_ApplyModelButton.Content" xml:space="preserve"><value>Model wisselen</value></data>
   <data name="LocalAiPage_CancelModelSwitchButton.Content" xml:space="preserve"><value>Annuleren</value></data>
@@ -6505,7 +6505,8 @@ Open Kanalen in het webdashboard.</value>
   <data name="LocalAi_Reason_NoNvidiaGpu" xml:space="preserve"><value>Deze beheerde installatie vereist een compatibele NVIDIA-GPU en bijbehorend stuurprogramma. Intel Arc en andere niet-NVIDIA-GPU's worden niet ondersteund door deze installatie. Als deze computer ook een NVIDIA-GPU heeft, controleer dan het stuurprogramma en probeer de installatie opnieuw.</value></data>
   <data name="LocalAi_Reason_UnknownModel" xml:space="preserve"><value>Het geselecteerde model is niet beschikbaar in deze release van lokale AI.</value></data>
   <data name="LocalAi_Reason_HardwareFactsIncomplete" xml:space="preserve"><value>OpenClaw kon geen stabiele NVIDIA-GPU-id, geheugen, stuurprogramma of CUDA-mogelijkheid lezen.</value></data>
-  <data name="LocalAi_Reason_InsufficientGpuMemory" xml:space="preserve"><value>{0} vereist {1} GPU-geheugen voor modelgewichten, KV-cache en runtime-werkruimte. OpenClaw detecteerde {2}.</value></data>
+  <data name="LocalAi_Reason_InsufficientGpuMemory" xml:space="preserve"><value>{0} vereist {1} GPU-geheugen voor modelgewichten, KV-cache en runtime-werkruimte. Deze GPU heeft {2} bruikbaar.</value></data>
+  <data name="LocalAi_Reason_InsufficientGpuMemory_Total" xml:space="preserve"><value>{0} vereist {1} GPU-geheugen voor modelgewichten, KV-cache en runtime-werkruimte. Deze GPU heeft in totaal {2}.</value></data>
   <data name="LocalAi_Reason_DriverTooOld" xml:space="preserve"><value>NVIDIA-stuurprogramma {0} is gedetecteerd. Lokale AI vereist versie {1} of nieuwer.</value></data>
   <data name="LocalAi_Reason_CudaCapabilityTooLow" xml:space="preserve"><value>Het NVIDIA-stuurprogramma biedt geen ondersteuning voor CUDA 13. Een aparte CUDA Toolkit is niet vereist.</value></data>
   <data name="LocalAi_Reason_Generic" xml:space="preserve"><value>OpenClaw kon de vereisten voor lokale AI op dit systeem niet verifiëren.</value></data>
@@ -6756,7 +6757,8 @@ Open Kanalen in het webdashboard.</value>
   <data name="Onboarding_V2_WslInspectFailure" xml:space="preserve"><value>WSL kon niet worden geïnspecteerd</value></data>
   <data name="Onboarding_V2_Recommended" xml:space="preserve"><value>Aanbevolen</value></data>
   <data name="Onboarding_V2_ModelNotQualified" xml:space="preserve"><value>Dit model is niet geschikt voor de gedetecteerde hardware.</value></data>
-  <data name="Onboarding_V2_HardwareMemory" xml:space="preserve"><value>{0} vereist. {1} zichtbaar voor CUDA op {2}.</value></data>
+  <data name="Onboarding_V2_HardwareMemory" xml:space="preserve"><value>{0} vereist. {1} bruikbaar op {2}.</value></data>
+  <data name="Onboarding_V2_HardwareMemory_Total" xml:space="preserve"><value>{0} vereist. {1} in totaal op {2}.</value></data>
   <data name="Onboarding_V2_EngineDownload" xml:space="preserve"><value>llama-server voor Windows. {0} geverifieerde download. Laadt bij het eerste verzoek.</value></data>
   <data name="Onboarding_V2_ModelDownload" xml:space="preserve"><value>{0}, {1} van Hugging Face</value></data>
   <data name="Onboarding_V2_Tokens" xml:space="preserve"><value>{0:N0} tokens</value></data>

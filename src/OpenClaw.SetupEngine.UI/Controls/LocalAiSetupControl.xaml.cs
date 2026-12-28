@@ -40,7 +40,7 @@ public sealed partial class LocalAiSetupControl : UserControl
     private bool _forceLocalAiNetworkingConsent;
     private bool _localAiRecoveryOnly;
     private bool _localAiRecoveryModelPinned;
-    private LocalInferencePlan? _localAiPinnedPlan;
+    private LocalInferencePlan? _localAiInstalledPlan;
 
     public event EventHandler? StateChanged;
 
@@ -58,7 +58,7 @@ public sealed partial class LocalAiSetupControl : UserControl
         _setupWindow = SetupWindow.Active;
         _localAiRecoveryOnly = recovery;
         _localAiRecoveryModelPinned = pinModel;
-        _localAiPinnedPlan = null;
+        _localAiInstalledPlan = null;
         _forceLocalAiNetworkingConsent = SetupPreview.RequestedPage == "capabilities-review-consent";
         AsyncEventHandlerGuard.Run(
             () => InitializeLocalAiReviewAsync(_forceLocalAiNetworkingConsent),
@@ -95,17 +95,19 @@ public sealed partial class LocalAiSetupControl : UserControl
             if (!CanApplyLocalAiAvailability(checking.Generation, setupWindow))
                 return;
             _localAiHardware = hardware;
+            LocalInferencePlan? installedPlan = await LocalAiInstalledPlan.LoadAsync(
+                setupWindow?.LocalDataDir ?? SetupContext.ResolveLocalDataDir(), hardware, RepairModelId);
+            if (!CanApplyLocalAiAvailability(checking.Generation, setupWindow))
+                return;
+            _config!.LocalAi.PinnedPlan = _localAiInstalledPlan = installedPlan;
 
             // Gate on device-level eligibility (the best catalog model this hardware can run),
             // not the currently configured model. A stale/removed SelectedModelId must not make
             // an otherwise-capable device look unavailable and hide the badge/option; it only
             // means the configured model needs to fall back to a valid one below.
             LocalInferenceEligibilityResult deviceEligibility = LocalInferenceEligibility.Evaluate(_localAiHardware);
-            LocalInferenceEligibilityResult availability =
-                LocalInferenceEligibility.EvaluateForConfiguredAvailability(
-                    _localAiHardware,
-                    _config!.LocalAi.SelectedModelId,
-                    hasInstalledReceipt: _localAiRecoveryModelPinned);
+            LocalInferenceEligibilityResult availability = LocalAiInstalledPlan.EvaluateAvailability(
+                _localAiHardware, _config.LocalAi.SelectedModelId, installedPlan, RepairModelId);
             if (availability.FailureCode == LocalInferenceEligibilityFailureCode.HardwareFactsIncomplete)
             {
                 // Incomplete facts (a partial/transient CUDA read) are inconclusive, not a
@@ -147,23 +149,7 @@ public sealed partial class LocalAiSetupControl : UserControl
                 // still work once the GPU frees up, and CanInstall already covers that case.
                 if (_config.LocalAi.SelectedModelId is { } selectedModelId)
                 {
-                    if (_localAiRecoveryModelPinned &&
-                        LocalModelCatalog.RequiresRecordedProfile(selectedModelId))
-                    {
-                        var installed = await new LocalAiManifestStore(new LocalAiPaths(
-                            setupWindow?.LocalDataDir ?? SetupContext.ResolveLocalDataDir())).LoadAsync();
-                        if (!CanApplyLocalAiAvailability(checking.Generation, setupWindow))
-                            return;
-                        if (installed is not null && string.Equals(installed.Manifest.ModelCatalogId,
-                                selectedModelId, StringComparison.OrdinalIgnoreCase))
-                            _config.LocalAi.PinnedPlan = _localAiPinnedPlan = LlamaServerRouterConfiguration.ResolveInstalledPlan(installed);
-                    }
-                    LocalInferenceEligibilityResult selectedEligibility =
-                        _localAiPinnedPlan is { } pinnedPlan
-                            ? LocalInferenceEligibility.EvaluateRecordedProfile(_localAiHardware, pinnedPlan)
-                            : _localAiRecoveryModelPinned
-                            ? LocalInferenceEligibility.EvaluateInstalled(_localAiHardware, selectedModelId)
-                            : LocalInferenceEligibility.Evaluate(_localAiHardware, selectedModelId);
+                    LocalInferenceEligibilityResult selectedEligibility = EvaluateLocalAiModel(selectedModelId);
                     if (_localAiRecoveryModelPinned)
                     {
                         eligibility = selectedEligibility;
@@ -175,17 +161,11 @@ public sealed partial class LocalAiSetupControl : UserControl
                             _config.LocalAi.SelectedModelId = null;
                     }
                 }
-                _config.LocalAi.SelectedModelId ??= _localAiRecommendedModelId ?? availability.Plan.Model.Id;
+                // Setup run again keeps the installed model, as an unattended rerun does.
+                _config.LocalAi.SelectedModelId ??=
+                    installedPlan?.Model.Id ?? _localAiRecommendedModelId ?? availability.Plan.Model.Id;
 
-                eligibility ??= _localAiPinnedPlan is { } recordedPlan
-                    ? LocalInferenceEligibility.EvaluateRecordedProfile(_localAiHardware, recordedPlan)
-                    : _localAiRecoveryModelPinned
-                    ? LocalInferenceEligibility.EvaluateInstalled(
-                        _localAiHardware,
-                        _config.LocalAi.SelectedModelId!)
-                    : LocalInferenceEligibility.Evaluate(
-                        _localAiHardware,
-                        _config.LocalAi.SelectedModelId);
+                eligibility ??= EvaluateLocalAiModel(_config.LocalAi.SelectedModelId);
                 if (_localAiRecoveryModelPinned && !eligibility.CanInstall)
                     hardwareReason = DescribeLocalAiUnavailable(eligibility);
             }
@@ -244,7 +224,7 @@ public sealed partial class LocalAiSetupControl : UserControl
         var boltAvailability = LocalInferenceEligibility.Evaluate(_localAiHardware!, LocalModelCatalog.NemotronBoltModelId);
         bool canRecheckCapacity = boltAvailability.Status == LocalInferenceEligibilityStatus.EligibleButBusy ||
             boltAvailability.FailureCode == LocalInferenceEligibilityFailureCode.HardwareFactsIncomplete ||
-            (_localAiPinnedPlan is not null &&
+            (_localAiInstalledPlan is not null &&
              (eligibility!.Status == LocalInferenceEligibilityStatus.EligibleButBusy ||
               eligibility.FailureCode == LocalInferenceEligibilityFailureCode.HardwareFactsIncomplete));
         if (!_localAiAvailability.TryApplyAvailable(checking.Generation, out var availableSnapshot, canRecheckCapacity))
@@ -370,11 +350,11 @@ public sealed partial class LocalAiSetupControl : UserControl
                 SetupLocalization.GetString("LocalAi_Reason_HardwareFactsIncomplete"),
             LocalInferenceUnavailableReasonKind.InsufficientGpuMemory =>
                 SetupLocalization.Format(
-                    "LocalAi_Reason_InsufficientGpuMemory",
+                    reason.InsufficientGpuMemoryResourceKey,
                     reason.ModelDisplayName ?? SetupLocalization.GetString("LocalAi_Reason_UnknownModelName"),
                     FormatGigabytes(reason.RequiredGigabytes),
-                    reason.DetectedGigabytes is { } detected
-                        ? FormatGigabytes(detected)
+                    reason.UsableGigabytes is { } usable
+                        ? FormatGigabytes(usable)
                         : SetupLocalization.GetString("LocalAi_Reason_UnknownMemoryAmount")),
             LocalInferenceUnavailableReasonKind.InsufficientSystemMemory =>
                 SetupLocalization.Format("LocalAi_Reason_InsufficientSystemMemory", FormatGigabytes(reason.RequiredSystemGigabytes)),
@@ -478,10 +458,10 @@ public sealed partial class LocalAiSetupControl : UserControl
         int selectedIndex = -1;
         // The saved model stays listed while it qualifies, so the picker never shows a
         // different model than the one the configuration holds.
-        LocalInferencePlan[] offered = LocalInferenceEligibility.OfferedPlans(
-            _localAiHardware!, EvaluateLocalAiModel, _config!.LocalAi.SelectedModelId).ToArray();
+        IReadOnlyList<LocalInferencePlan> offered = LocalInferenceEligibility.OfferedPlans(
+            _localAiHardware!, EvaluateLocalAiModel, _config!.LocalAi.SelectedModelId);
         (LocalModelInfo Model, LocalInferencePlan Plan)[] fittingModels =
-            (_localAiPinnedPlan is { Model.CustomRecipe: not null } pinned ? offered.Prepend(pinned) : offered)
+            LocalAiInstalledPlan.AddUnlisted(offered, _localAiInstalledPlan)
             .Select(plan => (plan.Model, plan))
             .ToArray();
         for (int index = 0; index < fittingModels.Length; index++)
@@ -590,9 +570,10 @@ public sealed partial class LocalAiSetupControl : UserControl
         LocalAiHardwareStatusText.Text = eligibility.Status switch
         {
             LocalInferenceEligibilityStatus.Eligible or LocalInferenceEligibilityStatus.EligibleButBusy =>
-                SetupLocalization.Format("Onboarding_V2_HardwareMemory",
+                SetupLocalization.Format(
+                    eligibility.ComparedWithTotal ? "Onboarding_V2_HardwareMemory_Total" : "Onboarding_V2_HardwareMemory",
                     FormatMemorySize(eligibility.RequiredTotalMemoryBytes),
-                    FormatOptionalMemorySize(eligibility.DetectedTotalMemoryBytes), gpu.Name),
+                    FormatOptionalMemorySize(eligibility.UsableMemoryBytes), gpu.Name),
             _ => DescribeLocalAiUnavailable(eligibility),
         };
         LocalAiEngineDetailText.Text = SetupLocalization.Format("Onboarding_V2_EngineDownload",
@@ -605,9 +586,9 @@ public sealed partial class LocalAiSetupControl : UserControl
     private void UpdatePrimaryButtonState() => PublishState();
 
     private LocalInferenceEligibilityResult EvaluateLocalAiModel(string modelId) =>
-        _localAiPinnedPlan is { } plan && string.Equals(plan.Model.Id, modelId, StringComparison.OrdinalIgnoreCase)
-            ? LocalInferenceEligibility.EvaluateRecordedProfile(_localAiHardware!, plan)
-            : LocalInferenceEligibility.Evaluate(_localAiHardware!, modelId);
+        LocalAiInstalledPlan.Evaluate(_localAiHardware!, modelId, _localAiInstalledPlan, RepairModelId);
+
+    private string? RepairModelId => _localAiRecoveryModelPinned ? _config!.LocalAi.SelectedModelId : null;
 
     private void PublishState()
     {

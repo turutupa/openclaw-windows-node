@@ -254,9 +254,9 @@ public sealed class LocalAiSetupUxContractTests
             "_localAiNetworkingStatus = networkingStatus;");
         AssertInOrder(
             source,
+            "await LocalAiInstalledPlan.LoadAsync(",
             "deviceEligibility = LocalInferenceEligibility.Evaluate(",
-            "LocalInferenceEligibility.EvaluateForConfiguredAvailability(",
-            "hasInstalledReceipt: _localAiRecoveryModelPinned",
+            "LocalAiInstalledPlan.EvaluateAvailability(",
             "if (availability.FailureCode == LocalInferenceEligibilityFailureCode.HardwareFactsIncomplete)",
             "TryApplyProbeFailure(",
             "ShowLocalAiProbeUnknown(incompleteSnapshot);");
@@ -349,26 +349,20 @@ public sealed class LocalAiSetupUxContractTests
         AssertInOrder(
             method,
             "LocalInferenceEligibilityResult deviceEligibility = LocalInferenceEligibility.Evaluate(_localAiHardware);",
-            "LocalInferenceEligibility.EvaluateForConfiguredAvailability(",
-            "_config!.LocalAi.SelectedModelId,",
-            "hasInstalledReceipt: _localAiRecoveryModelPinned);",
+            "LocalAiInstalledPlan.EvaluateAvailability(",
+            "_localAiHardware, _config.LocalAi.SelectedModelId, installedPlan, RepairModelId);",
             "if (availability.FailureCode == LocalInferenceEligibilityFailureCode.HardwareFactsIncomplete)",
             "_localAiRecommendedModelId = deviceEligibility.CanInstall",
             "if (!availability.CanInstall || availability.Plan is null || availability.SelectedGpu is null)",
             "hardwareReason = DescribeLocalAiUnavailable(availability);",
-            "LocalInferenceEligibilityResult selectedEligibility =",
-            "LocalInferenceEligibility.EvaluateInstalled(_localAiHardware, selectedModelId)",
-            "LocalInferenceEligibility.Evaluate(_localAiHardware, selectedModelId);",
+            "LocalInferenceEligibilityResult selectedEligibility = EvaluateLocalAiModel(selectedModelId);",
             "if (_localAiRecoveryModelPinned)",
             "eligibility = selectedEligibility;",
             "else if (!selectedEligibility.CanInstall)",
             "_config.LocalAi.SelectedModelId = null;",
-            "_config.LocalAi.SelectedModelId ??= _localAiRecommendedModelId ?? availability.Plan.Model.Id;",
-            "eligibility ??= _localAiPinnedPlan is { } recordedPlan",
-            "LocalInferenceEligibility.EvaluateRecordedProfile(_localAiHardware, recordedPlan)",
-            "LocalInferenceEligibility.EvaluateInstalled(",
-            "LocalInferenceEligibility.Evaluate(",
-            "_config.LocalAi.SelectedModelId);");
+            "_config.LocalAi.SelectedModelId ??=",
+            "installedPlan?.Model.Id ?? _localAiRecommendedModelId ?? availability.Plan.Model.Id;",
+            "eligibility ??= EvaluateLocalAiModel(_config.LocalAi.SelectedModelId);");
     }
 
     [Fact]
@@ -467,8 +461,9 @@ public sealed class LocalAiSetupUxContractTests
 
     /// <summary>
     /// The saved model must stay listed while it qualifies, even where the offer policy hides it
-    /// (an Inkling 2 Mini quantization). The control has no unit seam, so this is a source
-    /// contract; LocalInferenceQualificationTests covers the policy.
+    /// (an Inkling 2 Mini quantization), and the control must leave the evaluation of an installed
+    /// model to LocalAiInstalledPlan. The control has no unit seam, so this is a source contract;
+    /// LocalInferenceQualificationTests and LocalAiInstalledPlanTests cover the behavior.
     /// </summary>
     [Fact]
     public void LocalAiModelPicker_PassesTheSavedModelToTheOfferPolicy()
@@ -480,6 +475,13 @@ public sealed class LocalAiSetupUxContractTests
 
         Assert.Contains(
             "LocalInferenceEligibility.OfferedPlans( _localAiHardware!, EvaluateLocalAiModel, _config!.LocalAi.SelectedModelId)",
+            setupSource);
+        Assert.Contains(
+            "LocalAiInstalledPlan.Evaluate(_localAiHardware!, modelId, _localAiInstalledPlan, RepairModelId)",
+            setupSource);
+        Assert.Contains("LocalAiInstalledPlan.AddUnlisted(offered, _localAiInstalledPlan)", setupSource);
+        Assert.Contains(
+            "eligibility.ComparedWithTotal ? \"Onboarding_V2_HardwareMemory_Total\" : \"Onboarding_V2_HardwareMemory\"",
             setupSource);
     }
 
@@ -522,7 +524,6 @@ public sealed class LocalAiSetupUxContractTests
             "LocalAi_Reason_NoNvidiaGpu",
             "LocalAi_Reason_UnknownModel",
             "LocalAi_Reason_HardwareFactsIncomplete",
-            "LocalAi_Reason_InsufficientGpuMemory",
             "LocalAi_Reason_DriverTooOld",
             "LocalAi_Reason_CudaCapabilityTooLow",
             "LocalAi_Reason_Generic",
@@ -536,6 +537,10 @@ public sealed class LocalAiSetupUxContractTests
             Assert.Contains($"\"{key}\"", hubPageSource);
             Assert.Contains($"\"{key}\"", setupSource);
         }
+        // The reason picks its GPU-memory message: usable memory for a new pick, total for an installed model.
+        string[] memoryKeys = ["LocalAi_Reason_InsufficientGpuMemory", "LocalAi_Reason_InsufficientGpuMemory_Total"];
+        Assert.Contains("reason.InsufficientGpuMemoryResourceKey", hubPageSource);
+        Assert.Contains("reason.InsufficientGpuMemoryResourceKey", setupSource);
 
         // A thrown probe failure and a successful-but-incomplete read both resolve to
         // HardwareFactsIncomplete: one shared message, no separate "probe failure" key.
@@ -543,7 +548,7 @@ public sealed class LocalAiSetupUxContractTests
         {
             string resources = File.ReadAllText(Path.Combine(
                 root, "src", "OpenClaw.Tray.WinUI", "Strings", locale, "Resources.resw"));
-            foreach (string key in reasonKeys)
+            foreach (string key in reasonKeys.Concat(memoryKeys).Append("Onboarding_V2_HardwareMemory_Total"))
                 Assert.Contains($"\"{key}\"", resources);
         }
     }

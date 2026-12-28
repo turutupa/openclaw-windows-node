@@ -472,7 +472,7 @@ internal sealed class LocalAiPageViewModel : INavigationAware, IDisposable, INot
         LocalInferenceUnavailableReasonKind.HardwareFactsIncomplete,
         ModelDisplayName: null,
         RequiredGigabytes: 0,
-        DetectedGigabytes: null,
+        UsableGigabytes: null,
         DetectedDriverVersion: null,
         MinimumDriverVersion: string.Empty);
 

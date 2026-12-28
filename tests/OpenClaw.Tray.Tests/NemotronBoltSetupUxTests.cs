@@ -9,8 +9,8 @@ public class NemotronBoltSetupUxTests
     public void ReceiptRead_CannotApplyAfterThePageStartsAnotherProbe()
     {
         var source = ReadControl();
-        int start = source.IndexOf("var installed = await new LocalAiManifestStore", StringComparison.Ordinal);
-        int mutation = source.IndexOf("_localAiPinnedPlan =", start, StringComparison.Ordinal);
+        int start = source.IndexOf("await LocalAiInstalledPlan.LoadAsync(", StringComparison.Ordinal);
+        int mutation = source.IndexOf("_localAiInstalledPlan =", start, StringComparison.Ordinal);
         Assert.Contains("if (!CanApplyLocalAiAvailability(checking.Generation, setupWindow))",
             source[start..mutation]);
         Assert.Contains("return;", source[start..mutation]);

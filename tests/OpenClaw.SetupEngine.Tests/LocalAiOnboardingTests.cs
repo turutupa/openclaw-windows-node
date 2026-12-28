@@ -40,6 +40,21 @@ public sealed class LocalAiOnboardingTests
         Assert.True(snapshot.ShowLocalChoice);
     }
 
+    [Fact]
+    public void InstalledModelAboveUsableMemory_CanStillStart()
+    {
+        // An idle RTX 4090: the model needs 23,279 MiB, more than its usable memory and less than its total.
+        var hardware = Hardware with
+        {
+            Gpus = [Hardware.Gpus[0] with { GpuVisibleMemoryBytes = 24_563L << 20, FreeGpuVisibleMemoryBytes = 23_036L << 20 }],
+        };
+        var install = Install(LocalModelCatalog.Qwen4_35B_Iq4XsModelId);
+        var snapshot = LocalAiOnboardingSnapshot.Project(Target,
+            LocalInferenceEligibility.EvaluateInstalled(hardware, install.Manifest.ModelCatalogId),
+            install, true, false, RuntimeSnapshot(install, LocalAiRuntimeState.Stopped));
+        Assert.Equal(LocalAiOnboardingState.StartAndUse, snapshot.State);
+    }
+
     [Theory]
     [InlineData(LocalInferenceEligibilityFailureCode.CatalogSelectionFailed, LocalInferenceSelectionFailureCode.NoNvidiaGpu, false)]
     [InlineData(LocalInferenceEligibilityFailureCode.InsufficientGpuMemory, LocalInferenceSelectionFailureCode.None, false)]

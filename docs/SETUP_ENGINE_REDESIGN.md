@@ -528,7 +528,8 @@ A damaged or foreign ownership receipt is never adopted implicitly.
 ### Local AI GPU admission
 
 Local AI uses the CUDA driver's `cuMemGetInfo` total and free memory directly
-for model qualification. DXGI and NVML dedicated-memory figures are not admission
+for model qualification, under the
+[usable memory rule](LOCAL_AI_PROFILES.md#how-managed-profiles-are-selected). DXGI and NVML dedicated-memory figures are not admission
 caps: on the 48 GB RTX Spark SKU they can describe only the 16 GB carveout,
 incorrectly excluding a supported unified-memory device. No separate shared or
 host-memory estimate is added to the CUDA readings. Missing CUDA facts remain

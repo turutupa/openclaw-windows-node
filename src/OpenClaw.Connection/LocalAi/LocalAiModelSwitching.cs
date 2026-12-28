@@ -43,7 +43,7 @@ public sealed record LocalAiModelSwitchTarget(
     string GpuStableId,
     string GpuName,
     long RequiredMemoryBytes,
-    long? DetectedMemoryBytes,
+    long? UsableMemoryBytes,
     bool RequiresForce);
 
 /// <summary>Qualifies and applies in-place model changes for an existing managed Local AI installation.</summary>

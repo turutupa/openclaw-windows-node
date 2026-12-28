@@ -86,9 +86,11 @@ public static class SetupReviewSummaryBuilder
                 installUrl,
                 requestedVersion,
                 isCustomInstaller ? null : GatewayInstallPolicy.NodeVersion);
-        LocalModelInfo localAiModel = config.LocalAi.PinnedPlan?.Model ??
+        LocalInferencePlan? installedPlan = string.Equals(config.LocalAi.PinnedPlan?.Model.Id,
+            config.LocalAi.SelectedModelId, StringComparison.OrdinalIgnoreCase) ? config.LocalAi.PinnedPlan : null;
+        LocalModelInfo localAiModel = installedPlan?.Model ??
             LocalModelCatalog.Find(config.LocalAi.SelectedModelId) ?? LocalModelCatalog.Default;
-        LocalInferenceRunProfile? localAiProfile = config.LocalAi.PinnedPlan?.Profile ??
+        LocalInferenceRunProfile? localAiProfile = installedPlan?.Profile ??
             LocalModelCatalog.FindProfile(localAiModel, config.LocalAi.SelectedProfileId);
         string[] localAiCommands;
         if (config.LocalAi.Enabled)
